@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "owner": "04-yika-core",
+  "owner_task": "/root/yika_patch_review",
+  "status": "FROZEN_READY_FOR_ASSEMBLY",
+  "scope": "yika-core-read-refresh-queue-v14",
+  "generated_at_bjt": "2026-08-11T22:59:50+08:00",
+  "artifacts": [
+    {
+      "path": "minimal_card_pool.py",
+      "authority": "yika-persistence-card-pool-core",
+      "bytes": 95447,
+      "sha256": "D2B0884F287697B0BC719CEF444F270EF9F86D98D26B2C61D7B22762DF9D9015"
+    },
+    {
+      "path": "minimal_yika.py",
+      "authority": "yika-provider-and-coordinator-core",
+      "bytes": 54569,
+      "sha256": "01B85F8B13B3B4BE95A5E179E970B2FF21BAB89E78C22EDDA27939035671DD83"
+    },
+    {
+      "path": "minimal_migrations/004_yika_operation_queue.sql",
+      "authority": "existing-yika-operation-table-v4-migration",
+      "bytes": 6870,
+      "sha256": "1456671ABDF93EA6372C67197EB309D2C199190B15742BA09BD02CBBF6C6EC93"
+    },
+    {
+      "path": "tests/test_minimal_card_pool.py",
+      "authority": "card-pool-core-tests",
+      "bytes": 45661,
+      "sha256": "FAF94397524D4714914F55E2154C68EBD7C851A62EEAEF2D6523C72581944135"
+    },
+    {
+      "path": "tests/test_minimal_yika.py",
+      "authority": "yika-core-tests",
+      "bytes": 67628,
+      "sha256": "85AB300FDF6907078D5A63F53A376C0E4DB6709162624066FD2D01C5A264ACA9"
+    }
+  ],
+  "interfaces": {
+    "account_balance": "MinimalYikaCoordinator.account_balance() -> ProviderAccountBalance",
+    "account_ledger": "MinimalYikaCoordinator.account_ledger() -> Sequence[ProviderLedgerEntry]",
+    "active_balance_refresh": "MinimalYikaCoordinator.refresh_active_balances(card_ids: Sequence[str] | None = None) -> tuple[ProviderBalanceResult, ...]",
+    "batch_open_queue": "MinimalYikaCoordinator.queue_open_batch(requests: Sequence[YikaOperationRequest]) -> tuple[YikaOperationRecord, ...]",
+    "single_executor": "MinimalYikaCoordinator.execute_queued_once() -> YikaOperationRecord | None",
+    "operation_query": "MinimalYikaCoordinator.query_latest(operation_id: str) -> YikaOperationRecord",
+    "operation_poll": "MinimalYikaCoordinator.poll_pending_once() -> tuple[YikaOperationRecord, ...]",
+    "atomic_pool_move": "MinimalCardPool.move_cards(card_ids: Sequence[str], target_pool: str, *, expected_pool: str) -> list[CardRecord]"
+  },
+  "tests": {
+    "directed_core_suite": {
+      "discovered": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 4.895
+    },
+    "authoritative_owner04_suite": {
+      "discovered": 257,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "elapsed_seconds": 10.312
+    },
+    "python_3_10_ast": "4/4 locked Python artifacts PASS",
+    "v3_to_v4_preservation": "PASS",
+    "v4_failure_rollback_and_forward_repair": "PASS",
+    "queued_claim_crash_recovery": "PASS",
+    "non_active_detail_balance_suppression": "PASS",
+    "provider_network_attempts": 0,
+    "real_provider_writes": 0,
+    "synthetic_data_only": true
+  },
+  "schema": {
+    "version": 4,
+    "owned_tables": [
+      "card_pools",
+      "cards",
+      "yika_card_operations"
+    ],
+    "owned_table_count": 3,
+    "global_business_table_count_after_owner01_owner03_composition": 5,
+    "new_table": false,
+    "forbidden_sensitive_columns": 0,
+    "queue_rebuild_fields": [
+      "card_alias",
+      "cardholder_first_name",
+      "cardholder_last_name",
+      "queued_at"
+    ],
+    "pan_cvv_expiry_session_api_key_secret_columns": 0
+  },
+  "semantic_gates": {
+    "active_balance": "Only ACTIVE cards call read_balance; CANCELED, UNKNOWN, FAILED and FROZEN retain prior numeric balances, clear balance_checked_at, disable locally and remain ineligible.",
+    "detail_refresh": "A non-ACTIVE status result returns DISABLED without a balance-provider request.",
+    "batch_open": "One SQLite transaction inserts 1..100 QUEUED OPEN_CARD operations in input order; every item has an independent service-generated idempotency key and the existing single executor consumes one operation at a time.",
+    "queue_crash": "queued_at distinguishes batch work from immediate writes; after a crash following claim, only the remaining attempt is reserved and the same idempotency key is reused.",
+    "network_uncertainty": "At most two sends use the original idempotency key; a second uncertainty becomes MANUAL_REVIEW and never creates another operation.",
+    "terminal_results": "SUCCEEDED and FAILED provider identities are immutable and cannot be manually rewritten.",
+    "atomic_pool_move": "All selected cards are validated and moved in one transaction; any mismatch rolls back the batch; enabled is never changed.",
+    "write_gate": "The real provider defaults disabled, contract-unverified and host-write-disabled; queue and executor entry points require all existing write gates.",
+    "sensitive_data": "No PAN, CVV, expiry, Session, API key or Secret is added to SQLite; card material remains outside this persistence path."
+  },
+  "minimality": {
+    "new_service": false,
+    "new_timer_or_loop": false,
+    "new_table": false,
+    "spa": false,
+    "webhook": false,
+    "message_bus": false,
+    "compatibility_layer": false,
+    "extra_state_machine": false,
+    "overdesign_judgment": "NO"
+  },
+  "boundaries": {
+    "network_or_ssh_used": false,
+    "production_modified": false,
+    "real_yika_write_performed": false,
+    "real_card_material_accessed": false,
+    "credentials_accessed_or_persisted": false,
+    "payment_store_android_edge_nginx_modified": false,
+    "host_console_release_files_owned": false
+  }
+}

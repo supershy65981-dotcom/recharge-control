@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-08-08",
+  "reservation_decision": {
+    "contract_name": "ReservationDecision",
+    "status": "ready_owner_and_staged_wire",
+    "contract_version": "reservation-decision-json-wire-v1",
+    "wire_schema_sha256": "6EA7A3EB672BA886BF0B1013CB68273584FAE26B9895520C0005573FC70EA151",
+    "wire_boundary": "json",
+    "architecture_frozen": true,
+    "owner_03_attested": true,
+    "owner_04_attested": true,
+    "owner_03_supersede_attested": true,
+    "owner_04_supersede_attested": true,
+    "owner_03_manual_requeue_retire_attested": true,
+    "owner_04_manual_requeue_retire_attested": true,
+    "four_field_success_regression_detected": true,
+    "targeted_supersede_and_retire_wire_snapshot_passed": true,
+    "owner_regression_path": "04-card-pools/tests/test_resource_adapter.py",
+    "owner_regression_observed_sha256": "699DC4B8A3CD3D6B3CAE01655C064A3F1C2962B782E999B5A38BA2FDD1BFEC0F",
+    "wire_test_evidence": "evidence/03-04-staged-wire-acceptance.json",
+    "observed_fields": [
+      "status",
+      "reservation_ref",
+      "resource_ref",
+      "reason_code"
+    ],
+    "observed_statuses": ["RESERVED", "WAITING_RESOURCE"],
+    "required_reason_codes": [
+      "NO_ELIGIBLE_RESOURCE",
+      "REQUEST_SUPERSEDED",
+      "REQUEST_RETIRED"
+    ],
+    "current_blocker": null,
+    "local_type_identity_required": false,
+    "legacy_shapes_rejected": [
+      "03 ResourceGateway.reserve(ResourceRequest) returning str_or_none",
+      "04 CardPoolDomain.reserve keyword arguments returning Reservation with NoEligibleCardError"
+    ],
+    "required_before_execution": [
+      "matching owner-declared contract version",
+      "matching request, decision, and release schema hashes",
+      "frozen no-resource decision semantics",
+      "released old request becomes permanently SUPERSEDED before one replacement becomes current",
+      "old request replay fails closed with REQUEST_SUPERSEDED",
+      "release failure, timeout, or uncertainty moves 03 to manual_required without a new request ID",
+      "new/old concurrency leaves at most one current request",
+      "a never-reserved WAITING_RESOURCE/NO_ELIGIBLE_RESOURCE binding with no reservation, lease, occupancy, or pending result may be atomically RETIRED for MANUAL_REQUEUE",
+      "manual requeue allocates a new dispatch_seq and request_id only after the old waiting binding is retired",
+      "retired old request replay fails closed with REQUEST_RETIRED and is never treated as ordinary resource shortage",
+      "manual requeue is rejected if the old request was ever reserved, compensation is uncertain, or any resource activity remains",
+      "supersede and retire histories are permanent and never count as CURRENT",
+      "frozen opaque reservation reference semantics",
+      "frozen idempotent compensation semantics"
+    ]
+  },
+  "manual_requeue_retire": {
+    "status": "ready_owner_and_staged_wire",
+    "wire_boundary": "json",
+    "operation": "retire",
+    "request_fields": [
+      "processing_order_ref",
+      "category",
+      "dispatch_seq",
+      "request_id",
+      "reason_code"
+    ],
+    "request_reason_code": "MANUAL_REQUEUE",
+    "reservation_ref_forbidden": true,
+    "success_decision": {
+      "status": "WAITING_RESOURCE",
+      "reservation_ref": null,
+      "resource_ref": null,
+      "reason_code": "REQUEST_RETIRED"
+    },
+    "idempotency": "same retire command returns the same success decision",
+    "failure_semantics": "rejection or timeout leaves the old binding unchanged and permits no new dispatch_seq or request_id",
+    "postcondition": "03 allocates a new dispatch_seq and request_id only after the exact success decision"
+  },
+  "cdk_alignment": {
+    "status": "ready_owner_staged_acceptance",
+    "required_before_execution": [
+      "API contract, implementation, migration, and synthetic tests share one delivery manifest",
+      "manifest hashes verify against one stable snapshot",
+      "owner attests contract_implementation_migration_aligned"
+    ]
+  }
+}

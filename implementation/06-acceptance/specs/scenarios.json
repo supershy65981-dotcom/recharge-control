@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "suite_status": "not_run",
+  "execution_policy": {
+    "python": "C:\\Users\\27945\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "node": "C:\\Users\\27945\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+    "network": "deny_all",
+    "database": "new_temporary_sqlite_only",
+    "notifications": "disabled_or_in_memory_only",
+    "production_paths": "deny",
+    "real_data": "deny"
+  },
+  "fixtures": {
+    "categories": ["plus", "pro_5x", "pro_20x"],
+    "clock": {
+      "before_lock": "2030-01-01T00:00:00Z",
+      "lock_deadline": "2030-01-01T00:01:00Z",
+      "after_lock": "2030-01-01T00:01:01Z"
+    },
+    "cdks": {
+      "exact": "SYN-AbC-001",
+      "padded_exact": "  SYN-AbC-001\t",
+      "wrong_case": "syn-abc-001",
+      "casefold_collision": "SYN-ABC-001",
+      "legacy": "SYN-LEGACY-001"
+    },
+    "store_orders": ["syn-store-001", "syn-store-002"],
+    "processing_orders": [
+      "syn-processing-001",
+      "syn-processing-002",
+      "syn-processing-003"
+    ],
+    "cards": [
+      {
+        "resource_ref": "syn-resource-plus-001",
+        "pool": "plus",
+        "balance_minor": 1000,
+        "minimum_balance_minor": 1000,
+        "max_success": 2,
+        "failure_limit": 2
+      },
+      {
+        "resource_ref": "syn-resource-pro5-001",
+        "pool": "pro_5x",
+        "balance_minor": 999,
+        "minimum_balance_minor": 1000,
+        "max_success": 1,
+        "failure_limit": 1
+      },
+      {
+        "resource_ref": "syn-resource-public-001",
+        "pool": "public",
+        "balance_minor": 5000,
+        "minimum_balance_minor": null,
+        "max_success": 5,
+        "failure_limit": 5
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "CDK-LOCK-001",
+      "owners": ["01"],
+      "priority": "P0",
+      "status": "planned",
+      "title": "Concurrent lock has one winner",
+      "setup": ["one available plus CDK", "two distinct store refs", "shared start barrier"],
+      "actions": ["invoke lock concurrently from two isolated connections"],
+      "assertions": ["exactly one success", "exactly one loser", "one active lock", "one lock event", "inventory never negative"],
+      "existing_evidence": ["tests/test_cdk_domain.py::test_two_threads_compete_for_one_code_atomically"]
+    },
+    {
+      "id": "CDK-TIMEOUT-001",
+      "owners": ["01"],
+      "priority": "P0",
+      "status": "planned",
+      "title": "Timeout release is exact and idempotent",
+      "setup": ["one locked synthetic CDK", "fixed deadline clock"],
+      "actions": ["release before deadline", "release at deadline", "replay release", "attempt release after issue"],
+      "assertions": ["early release rejected", "deadline release restores availability once", "replay returns first result", "issued CDK does not auto-release"],
+      "existing_evidence": ["tests/test_cdk_domain.py::test_unpaid_release_requires_expiry_then_returns_code_to_inventory", "tests/test_cdk_domain.py::test_issued_code_does_not_auto_expire"]
+    },
+    {
+      "id": "CDK-ISSUE-001",
+      "owners": ["01", "02"],
+      "priority": "P0",
+      "status": "blocked_01_contract_alignment",
+      "title": "Final-success issuance binds once",
+      "setup": ["one locked synthetic CDK", "frozen final-success fixture"],
+      "actions": ["issue twice with identical integration identity"],
+      "assertions": ["one binding", "one issue event", "same issue result", "no payment access"],
+      "blocker": "observed 01 implementation does not expose the paid_fact_ref documented by its API contract"
+    },
+    {
+      "id": "CDK-CASE-001",
+      "owners": ["01"],
+      "priority": "P0",
+      "status": "planned",
+      "title": "Trim and exact-case submission",
+      "setup": ["issue fixtures.cdks.exact"],
+      "actions": ["submit padded exact value", "submit wrong-case value in an isolated case"],
+      "assertions": ["edge whitespace is trimmed", "exact case succeeds once", "wrong case is not found", "no expected-category argument exists"],
+      "existing_evidence": ["tests/test_cdk_domain.py::test_submit_has_no_expected_category_trims_and_binds_once"]
+    },
+    {
+      "id": "CDK-UNIQUE-001",
+      "owners": ["01"],
+      "priority": "P0",
+      "status": "planned",
+      "title": "Permanent global uniqueness and legacy disablement",
+      "setup": ["exact, casefold collision, and legacy fixtures"],
+      "actions": ["create across categories", "repeat legacy import", "attempt reuse"],
+      "assertions": ["exact and case-only duplicates rejected globally", "batch collision is atomic", "legacy remains disabled", "codes are never deleted or reused"]
+    },
+    {
+      "id": "ORDER-CLAIM-001",
+      "owners": ["03"],
+      "priority": "P0",
+      "status": "planned",
+      "title": "Concurrent claim has one winner",
+      "setup": ["one queued order", "synthetic available gateway"],
+      "actions": ["schedule concurrently from two queue instances"],
+      "assertions": ["one processing result", "one claim audit", "no second reservation binding"],
+      "existing_evidence": ["tests/test_order_queue.py::test_concurrent_claim_conditionally_allows_one_winner"]
+    },
+    {
+      "id": "ORDER-SKIP-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Starved head is skipped without resequencing",
+      "setup": ["plus head without resource", "later pro_5x order with resource"],
+      "actions": ["run one global scheduling turn"],
+      "assertions": ["head becomes waiting_resource", "both head sequences unchanged", "later order becomes processing", "scan follows dispatch_seq"],
+      "existing_evidence": ["06 wire-test: strict WAITING_RESOURCE round trip"]
+    },
+    {
+      "id": "ORDER-RESTORE-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "blocked_recovery_event_mapping",
+      "title": "Recovery preserves current priority without preemption",
+      "setup": ["waiting orders", "one active processing order", "one category recovery event"],
+      "actions": ["deliver recovery twice", "schedule next"],
+      "assertions": ["restore audit occurs once", "dispatch_seq remains unchanged", "lowest current dispatch_seq wins next", "processing order is untouched"]
+    },
+    {
+      "id": "ORDER-REQUEUE-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Eligible never-reserved waiting binding retires before tail requeue",
+      "setup": ["old binding never reached RESERVED", "old binding is WAITING_RESOURCE with NO_ELIGIBLE_RESOURCE", "no reservation, active lease, occupancy, or pending result", "two ordered synthetic orders"],
+      "actions": ["manually requeue first order", "atomically retire old binding with reason MANUAL_REQUEUE", "allocate new tail dispatch_seq and new request_id", "replay the same command"],
+      "assertions": ["old binding is permanently RETIRED before the new binding becomes CURRENT", "original_global_seq is unchanged", "new dispatch_seq is unique tail", "new request_id differs from old ID", "command replay allocates no new sequence or request ID", "audit records old and new sequence and IDs"]
+    },
+    {
+      "id": "ORDER-RETIRED-REPLAY-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Retired manual-requeue request replay fails closed forever",
+      "setup": ["one completed eligible MANUAL_REQUEUE retirement", "old and replacement request IDs retained in synthetic audit"],
+      "actions": ["replay the old request before and after the replacement reserve", "reopen both temporary stores and replay again"],
+      "assertions": ["every old-ID replay is strict WAITING_RESOURCE/null/null/REQUEST_RETIRED", "03 treats the response as a terminated stale request rather than ordinary no-resource waiting", "old ID is never automatically retried or reserved", "replacement binding is unchanged", "RETIRED history persists across reopen"]
+    },
+    {
+      "id": "ORDER-REQUEUE-REJECT-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Ineligible manual requeue cannot mint a new request ID",
+      "setup": ["cases for ever RESERVED, uncertain compensation, active reservation, lease, occupancy, and pending result"],
+      "actions": ["attempt ordinary manual tail requeue in each case"],
+      "assertions": ["every command is rejected", "old request remains CURRENT for reconciliation", "no new dispatch_seq or request_id is allocated", "no binding is marked RETIRED or SUPERSEDED", "no automatic retry or executor action occurs"]
+    },
+    {
+      "id": "ORDER-REQUEUE-RACE-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Manual requeue and old-request races preserve one current binding",
+      "setup": ["eligible never-reserved waiting binding", "shared start barrier", "separate temporary database connections"],
+      "actions": ["race old-ID reserve replay against manual requeue/new-ID reserve", "race two manual requeue commands"],
+      "assertions": ["at most one binding is CURRENT", "if old request reserves first the manual requeue is rejected", "if retirement commits first every old-ID replay returns REQUEST_RETIRED", "only one new dispatch_seq and request_id pair may win", "RETIRED history is permanent"]
+    },
+    {
+      "id": "ORDER-SUPERSEDE-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Confirmed compensation release permits one atomic replacement",
+      "setup": ["old request reached RESERVED", "synthetic 03 persistence failure after reserve", "compensation release returns explicit success", "04 proves no active lease, occupancy, or pending result"],
+      "actions": ["request one replacement with the same processing_order_ref, category, and dispatch_seq but a new request_id"],
+      "assertions": ["old request remains in permanent audit as SUPERSEDED", "replacement becomes the only current request atomically", "at most one current resource_request_id exists", "no order executor or worker is invoked"]
+    },
+    {
+      "id": "ORDER-SUPERSEDED-REPLAY-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Superseded request replay fails closed forever",
+      "setup": ["one completed supersede transition", "old and replacement request IDs retained in synthetic audit"],
+      "actions": ["replay the old request before and after replacement reservation", "restart both temporary stores and replay again"],
+      "assertions": ["every old-ID replay is strict WAITING_RESOURCE/null/null/REQUEST_SUPERSEDED", "03 treats the response as a terminated stale request rather than ordinary no-resource waiting", "old ID is never automatically retried or reserved", "replacement binding is unchanged", "SUPERSEDED history persists across reopen"]
+    },
+    {
+      "id": "ORDER-SUPERSEDE-MANUAL-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Unconfirmed compensation requires manual handling",
+      "setup": ["old request reached RESERVED", "synthetic 03 persistence failure after reserve"],
+      "actions": ["inject release failure", "inject release timeout", "inject uncertain release result"],
+      "assertions": ["03 enters manual_required in every case", "old request remains current for reconciliation", "no replacement request_id is generated", "no automatic retry, remote dispatch, or executor action occurs"]
+    },
+    {
+      "id": "ORDER-SUPERSEDE-RACE-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Old replay and replacement race leave one current request",
+      "setup": ["confirmed compensation release", "shared start barrier", "separate temporary database connections"],
+      "actions": ["race old-ID replay against new-ID supersede", "race two different replacement IDs"],
+      "assertions": ["exactly one replacement may become current", "all old-ID replays fail with REQUEST_SUPERSEDED", "losing replacement cannot reserve", "active lease, occupancy, and pending-result counts never exceed one"]
+    },
+    {
+      "id": "CARD-RESERVE-001",
+      "owners": ["04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifest",
+      "title": "Concurrent card reservation is atomic and idempotent",
+      "setup": ["one eligible plus card", "two processing orders", "separate connections"],
+      "actions": ["reserve concurrently", "replay winner", "reuse request_id with changed payload"],
+      "assertions": ["one active reservation", "loser receives no_eligible_card", "same replay returns original", "changed payload conflicts", "public and other categories are never selected"]
+    },
+    {
+      "id": "CARD-MOVE-001",
+      "owners": ["04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifest",
+      "title": "Pool move requires fully idle card",
+      "setup": ["cards in idle, occupied, reserved, pending_result, maintenance states"],
+      "actions": ["attempt public/category and category/category moves"],
+      "assertions": ["only fully idle move succeeds", "no active lease or pending result can move", "move audit is atomic", "counts and pause survive"]
+    },
+    {
+      "id": "CARD-THRESHOLD-001",
+      "owners": ["04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifest",
+      "title": "Eligibility uses inclusive balance threshold",
+      "setup": ["equal, below, missing, error, public, abnormal, paused, and at-limit cards"],
+      "actions": ["list and reserve by each fixed category"],
+      "assertions": ["equal threshold is eligible", "all disqualifying states are excluded", "selection order is deterministic", "no cross-category borrowing"]
+    },
+    {
+      "id": "CARD-COUNT-001",
+      "owners": ["04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifest",
+      "title": "Result counters are permanent and idempotent",
+      "setup": ["one pending-result reservation"],
+      "actions": ["record success or failure", "replay identical result", "submit conflicting result"],
+      "assertions": ["only selected counter increments once", "replay does not count", "conflict changes nothing", "counters cannot decrease"]
+    },
+    {
+      "id": "CARD-RECOVER-001",
+      "owners": ["04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifest",
+      "title": "Limit pause requires manual recovery",
+      "setup": ["card one result below each limit"],
+      "actions": ["reach limit", "raise limit", "recover without actor/reason", "recover explicitly"],
+      "assertions": ["pause persists", "raising limit does not resume", "explicit audited recovery required", "historical counters unchanged"]
+    },
+    {
+      "id": "CARD-NOTIFY-001",
+      "owners": ["04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifest",
+      "title": "Notification incidents deduplicate persistently",
+      "setup": ["disabled and in-memory adapters", "temporary database reopen boundary"],
+      "actions": ["repeat no-card, limit, and balance incidents", "reopen", "recover", "repeat delivery"],
+      "assertions": ["one open incident per dedupe scope", "one recovery per incident", "reopen preserves dedupe", "no network call", "payload contains approved metadata only"]
+    },
+    {
+      "id": "INT-01-03-001",
+      "owners": ["01", "03"],
+      "priority": "P0",
+      "status": "blocked_request_id_contract_missing",
+      "title": "Submission creates one category-authoritative processing order",
+      "setup": ["one issued synthetic CDK"],
+      "actions": ["submit through 01", "map accepted output into 03", "replay"],
+      "assertions": ["one processing order", "same opaque ref", "01 category copied exactly", "no CDK plaintext crosses", "replay has no duplicate audit"]
+    },
+    {
+      "id": "INT-03-04-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "planned_pending_stable_manifests",
+      "title": "Queue reservation contract and compensation",
+      "setup": ["one eligible and one unavailable category", "failure injection after 04 commit"],
+      "actions": ["translate request", "reserve", "inject 03 failure", "release idempotently", "retry"],
+      "assertions": ["four request fields only", "four response fields only with opaque reservation_ref and resource_ref", "NO_ELIGIBLE_RESOURCE, REQUEST_SUPERSEDED, and REQUEST_RETIRED combinations are exact", "five release fields only", "confirmed release plus no-active-resource proof permits one same-tuple atomic supersede", "failed, timed-out, or uncertain release creates no new ID and leaves 03 manual_required", "eligible never-reserved manual requeue atomically RETIRES the old waiting binding before one new dispatch_seq/request_id pair becomes current", "ineligible manual requeue is rejected", "old SUPERSEDED and RETIRED IDs never reserve again or enter ordinary retry", "all races leave at most one current request", "no orphan lease"],
+      "existing_evidence": ["06 wire-test: JSON encode/decode bridge and compensation", "04 tests/test_resource_adapter.py: exact 4/4/5 regression"]
+    },
+    {
+      "id": "INT-RESULT-001",
+      "owners": ["03", "04"],
+      "priority": "P0",
+      "status": "out_of_scope_next_executor_phase",
+      "title": "Idempotent result fanout survives partial failure",
+      "setup": ["one processing order and pending-result reservation"],
+      "actions": ["apply result to one domain", "inject failure", "retry fanout"],
+      "assertions": ["03 reaches one final state", "04 increments once", "replay is harmless", "no browser or payment payload used"],
+      "scope_note": "Retained for the separately authorized future executor phase; not a current release gate"
+    },
+    {
+      "id": "MIGRATE-001",
+      "owners": ["01", "03", "04"],
+      "priority": "P0",
+      "status": "blocked_01_alignment_and_04_stability",
+      "title": "Forward migrations are isolated and repeatable",
+      "setup": ["three empty temporary databases", "stable owner hashes"],
+      "actions": ["apply each migration twice", "inspect schema through local SQLite connection only"],
+      "assertions": ["second apply is harmless", "version records exist", "constraints match owner contract", "no business data path is opened"]
+    },
+    {
+      "id": "ROLLBACK-001",
+      "owners": ["01", "03", "04"],
+      "priority": "P0",
+      "status": "blocked_owner_material_missing",
+      "title": "Migration rollback or forward-fix rehearsal",
+      "setup": ["synthetic pre-migration snapshot", "owner-approved recovery material"],
+      "actions": ["inject failure at each boundary", "execute approved recovery", "reapply"],
+      "assertions": ["schema and logical counts reconcile", "no sequence reuse", "no counter decrease", "reapply succeeds", "all paths remain temporary"]
+    },
+    {
+      "id": "BOUNDARY-001",
+      "owners": ["06"],
+      "priority": "P0",
+      "status": "planned",
+      "title": "Offline, sensitive, and payment boundaries fail closed",
+      "setup": ["approved root allowlist", "forbidden path/name/pattern policy", "network-deny guard"],
+      "actions": ["inventory candidate files", "scan without opening excluded targets", "attempt synthetic blocked socket/subprocess operations"],
+      "assertions": ["no network", "no production path", "no real data", "no payment/Android/Nginx/Profile access", "super-store hash target remains external and untouched"]
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "group": "04",
+  "status": "OWNER_READY_FOR_06_ASSEMBLY",
+  "scope": "offline-minimal-yika-cat-wecom-ssr-v13",
+  "generated_at_bjt": "2026-08-11T21:03:53+08:00",
+  "source_lock": {
+    "path": "minimal-source-lock.json",
+    "sha256": "A58FA97BC8746F93818C9FB5D08422E57A78A17AB3B269BA0FB2DD6D3A8C7164",
+    "artifact_count": 28,
+    "post_test_mismatch_count": 0
+  },
+  "companion_owner03_lock": {
+    "path": "../03-order-queue/CAT_TRANSPORT_SOURCE_LOCK.json",
+    "sha256": "C548E500D2E879B8F2D8F0816614C8BA4D823950005E39A67AB214F6BF6F93E5",
+    "artifact_count": 2,
+    "post_test_mismatch_count": 0
+  },
+  "runtime": {
+    "python": "C:/Users/27945/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "version": "3.12.13",
+    "flags": "-I -S -B",
+    "bytecode_writes_disabled": true
+  },
+  "tests": {
+    "directed_yika_credentials_and_card_refresh_suite": "95/95 PASS",
+    "owner03_full_suite": "115/115 PASS",
+    "authoritative_owner04_minimal_suite": "179 discovered: 177 PASS, 2 POSIX-only permission tests skipped on Windows",
+    "owner01_inventory_and_store_batch_suite": "40/40 PASS; authoritative stock excludes registered and active reservations",
+    "python_3_10_syntax_parse": "7/7 touched Python files PASS",
+    "release_patch_apply_check": "deferred to owner 06; implementation/09 was not written",
+    "real_provider_network_attempts": 0,
+    "synthetic_data_only": true
+  },
+  "pages": [
+    "/console/overview",
+    "/console/orders",
+    "/console/cdks",
+    "/console/cards",
+    "/console/yika/account",
+    "/console/yika/operations",
+    "/console/integrations",
+    "/console/cat/manual",
+    "/customer/session"
+  ],
+  "semantic_gates": {
+    "session_proof": "both no-padding base64url segments must decode and re-encode to the exact original text before HMAC comparison; equivalent non-canonical encodings are rejected",
+    "session_preview": "precheck and profile preview do not consume a CDK; only canonical Free receives a ten-minute one-use final proof",
+    "session_profile_tls": "one direct TLS POST to gptserve.freespaces.app:443/api/subscription/info with the exact token envelope; no configurable URL, proxy, redirect follow, retry, Authorization header, or construction-time network; timeout is 1..10 seconds and response is capped at 1 MiB",
+    "session_profile_host_gate": "profile lookup defaults disabled; when enabled the host requires an absolute strict-permission 32..4096-byte proof secret and an owner-03 Session domain; invalid input projects to the exact 400 customer message and network/upstream failures to the exact 503 message without echo",
+    "cdk_admin": "three categories support batch generation; manual acquisition performs one atomic domain call and reveals plaintext only in that one response",
+    "cdk_inventory_summary": "the CDK SSR page renders remaining stock and total for exactly plus, pro_5x and pro_20x; remaining uses the authoritative owner-01 inventory.stock predicate, which excludes registered, reserved, submitted, processing and manual-required CDKs without reading plaintext",
+    "cdk_delete_ui": "reserved, submitted, processing and manual-required rows expose no delete action; failed and successful used rows can enter second confirmation; the browser and owner-04 delete port submit only CDK id, expected version and confirmation level, never a processing-order reference",
+    "cdk_list_secrecy": "ordinary CDK list rows never read or render the plaintext code attribute",
+    "order_manual_review": "only manual_review rows expose one provider-status query plus manual success/failure actions; optional failure category is restricted to card/session/provider/unknown and all commands go through the injected host action port",
+    "manual_cat": "all three categories are accepted; one process-local attempt token permits one submit call; Session, PAN and CVV are not echoed or persisted by owner 04",
+    "cat_points": "last known points are displayed; failed refresh retains the value and marks it stale; account GET and direct-order POST use the fixed non-secret recharge-control-cat/1.0 User-Agent and ignore ambient proxy settings while default DNS and redirect policy remain unchanged",
+    "credentials": "YIKA Key ID/Secret, CAT API Key and WeCom application settings are test-before-save and never echoed; YIKA ping uses a bounded fail-closed RFC3339 parser for the upstream serverTime variants observed in production, accepts only a valid calendar/clock with an optional 1..64 digit fractional second and Z or a valid explicit offset, normalizes missing timezone to UTC, and rejects malformed or oversized metadata; the per-socket-operation timeout remains 30 seconds; HTTP/business success alone is not enough when documented metadata is malformed; failures never replace the prior credential and success alone proceeds to atomic save; newly configured integrations stay disabled",
+    "wecom": "self-built application test send is explicit; business notifications remain disabled until separately enabled and only redacted event metadata is accepted",
+    "yika": "one USD account, account/ledger/cards/status/balance/limits and all requested write entry points exist; read-only ping remains available while real-write gates are closed; the provider request stays on the forced United States CONNECT route with no Hong Kong fallback; successful credential replacement is used by the next call in the same process; provider-assigned numeric cardId values are accepted only by the provider-card path, remain rejected by ordinary manual registration when PAN-shaped, and are rejected even on the provider path if equal to cardNumber, maskedCardNumber or pan; ACTIVATED is normalized to ACTIVE, bounded unknown provider statuses normalize to UNKNOWN, and malformed statuses fail closed; provider and host write gates remain required",
+    "card_refresh": "full-list and per-card YIKA refresh failures stay on the server-rendered card-pool page instead of returning a bare error page; prior balances remain stored, affected cards are marked stale, upstream details are not echoed, and missing or disabled credentials receive an explicit configuration notice; UNKNOWN provider status uses the existing local-disable behavior and does not add a state, table or service",
+    "responsive_ssr": "all operator pages share one server-rendered navigation and tables remain inside their scroll container; final desktop/mobile screenshot acceptance belongs to owner 06"
+  },
+  "schema": {
+    "version": 3,
+    "tables": [
+      "card_pools",
+      "cards",
+      "yika_card_operations"
+    ],
+    "table_count": 3,
+    "forbidden_sensitive_columns": 0
+  },
+  "minimality": {
+    "new_service": false,
+    "new_loop_or_timer": false,
+    "new_table": false,
+    "spa": false,
+    "webhook": false,
+    "message_bus": false,
+    "compatibility_layer": false,
+    "legacy_repair_in_release_lock": false,
+    "overdesign_judgment": "NO"
+  },
+  "remaining_integration_blockers": [
+    {
+      "id": "USED_CDK_CASCADE_TRANSACTION",
+      "owner": "01/03/06",
+      "detail": "Owner 04 now passes only cdk_id, expected_updated_at and confirmation_level to the host coordinator. Owner 06 must re-read the authoritative owner-01 delete plan and compose the accepted owner-01/03 shared transaction; owner 04 does not implement or claim the cross-database cascade."
+    },
+    {
+      "id": "SESSION_PROFILE_RELEASE_ASSEMBLY",
+      "owner": "06",
+      "detail": "Call build_session_profile_preview_port(settings), use settings.session_proof_secret when constructing owner 03's CustomerSubmissionService with the authoritative owner-01 precheck and owner-06 atomic order port, then pass that owner-03 domain to build_host_runtime. Owner 04 intentionally does not construct AtomicCdkOrderPort."
+    },
+    {
+      "id": "ORDER_MANUAL_ACTION_ASSEMBLY",
+      "owner": "06",
+      "detail": "Inject the existing RuntimeActions-compatible query_cat_once/resolve_cat object as UnifiedConsoleController(order_actions=...). Owner 04 contains only the SSR routes and validation, not CAT or order-database operations."
+    },
+    {
+      "id": "FINAL_VISUAL_AND_PRODUCTION_COMPOSITION",
+      "owner": "06",
+      "detail": "Owner 06 must assemble owner ports, run desktop/mobile screenshots, build the unique Manifest, deploy with all real writes disabled, and perform health and observation checks."
+    }
+  ],
+  "excluded": [
+    "card_pool_domain.py",
+    "tests/test_card_pool_domain.py",
+    "tests/test_resource_adapter.py",
+    "DYNAMIC_INTEGRATIONS_YIKA_P0.patch",
+    "delivery-manifest.json",
+    "delivery-manifest.json.sha256",
+    "contracts/**",
+    "migrations/**",
+    "minimal_migrations/FORWARD_REPAIR.md",
+    "ROLLBACK_EVIDENCE.md",
+    "VERIFICATION_EVIDENCE.json",
+    "all old implementation/09-release manifests and copied runtimes"
+  ],
+  "boundaries": {
+    "production_operation_performed": false,
+    "real_yika_write_performed": false,
+    "real_cat_submission_performed": false,
+    "real_card_material_accessed": false,
+    "real_notification_sent": false,
+    "credentials_accessed_or_stored": false,
+    "payment_or_super_store_or_android_or_nginx_payment_accessed": false,
+    "implementation_01_modified": false,
+    "implementation_02_modified": false,
+    "implementation_03_modified": true,
+    "implementation_05_modified": false,
+    "implementation_09_modified": false,
+    "deployment_authorized_by_this_evidence": false
+  }
+}

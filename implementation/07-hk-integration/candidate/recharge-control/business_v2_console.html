@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>卡池控制台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f7;
+      --surface: #ffffff;
+      --ink: #202426;
+      --muted: #667076;
+      --line: #d8dee1;
+      --accent: #146c5a;
+      --accent-soft: #e7f2ef;
+      --warn: #986b16;
+      --danger: #a53a36;
+      --focus: #2167a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 58px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .status { color: var(--muted); font-size: 13px; }
+    main { width: min(1440px, 100%); margin: 0 auto; padding: 18px 22px 36px; }
+    nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+    }
+    nav button {
+      min-width: 90px;
+      height: 38px;
+      padding: 0 14px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 10px;
+      padding: 14px 0;
+    }
+    label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+    input, select {
+      height: 34px;
+      min-width: 130px;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+    }
+    input:focus, select:focus, button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+    button.command {
+      height: 34px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    button.danger { color: var(--danger); }
+    .pool-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      margin: 4px 0 16px;
+    }
+    .pool-stat { padding: 12px 14px; border-right: 1px solid var(--line); }
+    .pool-stat:last-child { border-right: 0; }
+    .pool-stat strong { display: block; margin-top: 4px; font-size: 17px; }
+    .table-wrap {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    table { width: 100%; min-width: 1100px; border-collapse: collapse; }
+    th, td { height: 42px; padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; background: #eef1f2; color: #4c555a; font-size: 12px; z-index: 1; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f7faf9; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", monospace; }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; background: #edf0f1; color: #4f585d; font-size: 12px; }
+    .pill.ready { background: var(--accent-soft); color: var(--accent); }
+    .pill.limit_paused, .pill.below_minimum { background: #fbf1dc; color: var(--warn); }
+    .pill.maintenance, .pill.retired, .pill.occupied, .pill.balance_error { background: #f8e7e6; color: var(--danger); }
+    .empty { padding: 44px 12px; text-align: center; color: var(--muted); }
+    dialog { width: min(620px, calc(100% - 24px)); border: 1px solid var(--line); border-radius: 6px; padding: 0; }
+    dialog::backdrop { background: rgba(24, 30, 32, .3); }
+    dialog header { min-height: 48px; padding: 0 16px; }
+    dialog form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+    dialog .wide { grid-column: 1 / -1; }
+    dialog footer { display: flex; justify-content: flex-end; gap: 8px; grid-column: 1 / -1; padding-top: 4px; }
+    #notice { min-height: 22px; padding: 8px 0 0; color: var(--muted); }
+    #notice.error { color: var(--danger); }
+    @media (max-width: 760px) {
+      header { padding: 0 12px; }
+      main { padding: 12px; }
+      .pool-strip { grid-template-columns: 1fr 1fr; }
+      .pool-stat:nth-child(2) { border-right: 0; }
+      .pool-stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      dialog form { grid-template-columns: 1fr; }
+      dialog .wide { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>卡池控制台</h1>
+    <span id="health" class="status">Checking</span>
+  </header>
+  <main>
+    <nav aria-label="Pool views">
+      <button data-view="public" class="active">公共池</button>
+      <button data-view="plus">Plus</button>
+      <button data-view="pro_5x">Pro 5x</button>
+      <button data-view="pro_20x">Pro 20x</button>
+    </nav>
+
+    <div class="toolbar">
+      <button id="sync" class="command primary">同步元数据</button>
+      <button id="reload" class="command">刷新</button>
+      <label>分类余额下限
+        <select id="floorPool">
+          <option value="plus">Plus</option>
+          <option value="pro_5x">Pro 5x</option>
+          <option value="pro_20x">Pro 20x</option>
+        </select>
+      </label>
+      <label>Minor units
+        <input id="floorValue" type="number" min="0" step="1" value="0">
+      </label>
+      <button id="saveFloor" class="command">更新下限</button>
+    </div>
+
+    <section id="poolStrip" class="pool-strip" aria-label="Pool status"></section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pool ID</th><th>Legacy ID</th><th>池</th><th>安全状态</th>
+            <th>余额</th><th>下限</th><th>使用</th><th>成功</th><th>失败</th>
+            <th>Max use</th><th>Failure limit</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty" hidden>暂无卡片</div>
+    </div>
+    <div id="notice" role="status"></div>
+  </main>
+
+  <dialog id="editDialog">
+    <header><h1 id="dialogTitle">Card</h1></header>
+    <form method="dialog">
+      <input id="cardId" type="hidden">
+      <label>目标池
+        <select id="targetPool">
+          <option value="public">公共池</option><option value="plus">Plus</option>
+          <option value="pro_5x">Pro 5x</option><option value="pro_20x">Pro 20x</option>
+        </select>
+      </label>
+      <label>Max use<input id="maxUse" type="number" min="0" step="1"></label>
+      <label>Failure limit<input id="failureLimit" type="number" min="0" step="1"></label>
+      <label>操作人<input id="actor" value="local-admin" maxlength="100"></label>
+      <label class="wide">原因<input id="reason" value="approved card-pool maintenance" maxlength="300"></label>
+      <footer>
+        <button class="command" value="cancel">取消</button>
+        <button id="recover" class="command" value="recover">人工恢复</button>
+        <button id="saveLimits" class="command" value="limits">更新限制</button>
+        <button id="move" class="command primary" value="move">移动</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const state = { view: "public", cards: [] };
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[ch]);
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: {"Content-Type": "application/json", ...(options.headers || {})}
+      });
+      if (response.status === 204) return {};
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || `HTTP ${response.status}`);
+      return body;
+    }
+
+    function notify(message, error = false) {
+      $("notice").textContent = message;
+      $("notice").className = error ? "error" : "";
+    }
+
+    function actorPayload() {
+      return {actor: $("actor").value.trim(), reason: $("reason").value.trim()};
+    }
+
+    function renderCards() {
+      $("empty").hidden = state.cards.length > 0;
+      $("rows").innerHTML = state.cards.map(card => `
+        <tr>
+          <td class="mono">${esc(card.id)}</td><td class="mono">${esc(card.legacy_card_id ?? "-")}</td>
+          <td>${esc(card.pool)}</td><td><span class="pill ${esc(card.safety_state)}">${esc(card.safety_state)}</span></td>
+          <td>${esc(card.balance_minor ?? "-")}</td><td>${esc(card.minimum_balance_minor ?? "-")}</td>
+          <td>${esc(card.use_count)}</td><td>${esc(card.success_count)}</td><td>${esc(card.failure_count)}</td>
+          <td>${esc(card.max_use)}</td><td>${esc(card.failure_limit)}</td>
+          <td><button class="command" data-edit="${esc(card.id)}">管理</button></td>
+        </tr>`).join("");
+      document.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => openCard(Number(button.dataset.edit))));
+    }
+
+    function renderPools(pools) {
+      $("poolStrip").innerHTML = pools.map(pool => `
+        <div class="pool-stat"><span class="status">${esc(pool.pool)} · 下限 ${esc(pool.minimum_balance_minor ?? "-")}</span>
+        <strong>${esc(pool.card_count)} cards</strong></div>`).join("");
+    }
+
+    async function reload() {
+      try {
+        const [cards, pools, health] = await Promise.all([
+          api(`/api/business-v2/cards?view=${encodeURIComponent(state.view)}`),
+          api("/api/business-v2/pools"),
+          api("/api/business-v2/health")
+        ]);
+        state.cards = cards.cards || [];
+        renderCards(); renderPools(pools.pools || []);
+        $("health").textContent = `${health.database} · ready`;
+        notify(`已载入 ${state.cards.length} 张卡`);
+      } catch (error) { notify(error.message, true); }
+    }
+
+    function openCard(id) {
+      const card = state.cards.find(item => item.id === id);
+      if (!card) return;
+      $("dialogTitle").textContent = `Card ${id}`;
+      $("cardId").value = id; $("targetPool").value = card.pool;
+      $("maxUse").value = card.max_use; $("failureLimit").value = card.failure_limit;
+      $("recover").disabled = !card.limit_paused;
+      $("editDialog").showModal();
+    }
+
+    async function post(path, payload) {
+      await api(path, {method: "POST", body: JSON.stringify({...payload, ...actorPayload()})});
+      $("editDialog").close(); await reload();
+    }
+
+    document.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
+      state.view = button.dataset.view;
+      document.querySelectorAll("nav button").forEach(item => item.classList.toggle("active", item === button));
+      history.replaceState(null, "", `/business-v2/${state.view}`); reload();
+    }));
+    $("reload").addEventListener("click", reload);
+    $("sync").addEventListener("click", async () => {
+      try { await api("/api/business-v2/sync-legacy", {method: "POST", body: "{}"}); await reload(); }
+      catch (error) { notify(error.message, true); }
+    });
+    $("saveFloor").addEventListener("click", async () => {
+      try {
+        await api("/api/business-v2/pools/minimum-balance", {method: "POST", body: JSON.stringify({
+          category: $("floorPool").value, minimum_balance_minor: Number($("floorValue").value),
+          actor: "local-admin", reason: "approved pool minimum update"
+        })});
+        await reload();
+      } catch (error) { notify(error.message, true); }
+    });
+    $("move").addEventListener("click", event => { event.preventDefault(); post("/api/business-v2/cards/move", {card_id: Number($("cardId").value), target_pool: $("targetPool").value}).catch(error => notify(error.message, true)); });
+    $("saveLimits").addEventListener("click", event => { event.preventDefault(); post("/api/business-v2/cards/limits", {card_id: Number($("cardId").value), max_use: Number($("maxUse").value), failure_limit: Number($("failureLimit").value)}).catch(error => notify(error.message, true)); });
+    $("recover").addEventListener("click", event => { event.preventDefault(); post("/api/business-v2/cards/recover", {card_id: Number($("cardId").value)}).catch(error => notify(error.message, true)); });
+
+    const requestedView = location.pathname.split("/").filter(Boolean).pop();
+    if (["public", "plus", "pro_5x", "pro_20x"].includes(requestedView)) state.view = requestedView;
+    document.querySelectorAll("nav button").forEach(item => item.classList.toggle("active", item.dataset.view === state.view));
+    reload();
+  </script>
+</body>
+</html>

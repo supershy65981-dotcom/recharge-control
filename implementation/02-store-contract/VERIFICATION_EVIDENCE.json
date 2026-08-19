@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "group": "02",
+  "scope": "offline-batch-store-contract-verification",
+  "contract_version": "v2-batch-candidate",
+  "execution_baseline": {
+    "path": "implementation/EXECUTION_BASELINE_20260810.md",
+    "sha256": "5a28da04a001f05610731062332275168a94f3e92f966478cd780931a0e57028",
+    "modified": false
+  },
+  "official_runtime": {
+    "metadata_url": "https://go.dev/dl/?mode=json&include=all",
+    "metadata_document_sha256": "ee82176446c87929aade3807c3e0b6db4920a8125e3a3f1ba3b80a54f817c83a",
+    "version": "go1.22.12",
+    "stable": true,
+    "archive_url": "https://go.dev/dl/go1.22.12.windows-amd64.zip",
+    "archive_filename": "go1.22.12.windows-amd64.zip",
+    "archive_size_bytes": 76279251,
+    "official_archive_sha256": "2ceda04074eac51f4b0b85a9fcca38bcd49daee24bed9ea1f29958a8e22673a6",
+    "actual_archive_sha256": "2ceda04074eac51f4b0b85a9fcca38bcd49daee24bed9ea1f29958a8e22673a6",
+    "archive_verified": true
+  },
+  "runtime": {
+    "version_output": "go version go1.22.12 windows/amd64",
+    "go_executable_sha256": "08cfbe81f1bf519874ce8e6670ea98768d18cc0d16b9ff9d67eb785ec9a15cf9",
+    "invoked_by_absolute_path": true,
+    "location_scope": "dedicated-user-temp-directory",
+    "system_path_modified": false,
+    "installer_used": false,
+    "module_downloads_enabled": false
+  },
+  "commands": [
+    {
+      "command": "go test -count=1 ./...",
+      "exit_code": 0,
+      "duration_ms": 3054,
+      "output": "ok  storecontract.local/contract02/contract  0.138s"
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0,
+      "duration_ms": 2424,
+      "output": ""
+    },
+    {
+      "command": "go test -race -count=1 ./...",
+      "exit_code": 0,
+      "duration_ms": 7173,
+      "output": "ok  storecontract.local/contract02/contract  1.183s"
+    },
+    {
+      "command": "go test -json -count=1 ./...",
+      "exit_code": 0,
+      "duration_ms": 2766,
+      "output": "33 top-level tests; 39 pass events including subtests"
+    }
+  ],
+  "test_counts": {
+    "top_level_tests": 33,
+    "passed_events_including_subtests": 39,
+    "count_command": "go test -json -count=1 ./...",
+    "count_command_exit_code": 0
+  },
+  "all_required_commands_passed": true,
+  "acceptance_runner": {
+    "schema_id": "urn:06-acceptance:delivery-manifest:v1",
+    "operation": "inventory",
+    "business_suites_executed": false,
+    "group": "02",
+    "group_status": "READY",
+    "group_blocked": [],
+    "group_pending": [],
+    "global_status": "PENDING",
+    "global_exit_code": 1,
+    "global_pending_is_external_to_group_02": true
+  },
+  "boundaries": {
+    "store_fulfillment_note": "商城自动发货",
+    "store_fulfillment_note_utf8_hex": "E5 95 86 E5 9F 8E E8 87 AA E5 8A A8 E5 8F 91 E8 B4 A7",
+    "store_fulfillment_note_utf8_test_passed": true,
+    "synthetic_data_only": true,
+    "payment_assets_accessed": false,
+    "super_store_accessed": false,
+    "real_data_accessed": false,
+    "production_operations_performed": false,
+    "legacy_worker_called": false,
+    "browser_or_edge_accessed": false,
+    "new_business_table_added": false,
+    "compatibility_layer_added": false,
+    "negative_inventory_replay_owner": "existing_store_order_repository",
+    "negative_inventory_table_added": false,
+    "sold_out_replay_test_passed": true,
+    "sold_out_uncertain_write_reconciliation_test_passed": true
+  }
+}

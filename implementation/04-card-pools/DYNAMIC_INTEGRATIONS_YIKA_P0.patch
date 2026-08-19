@@ -1,0 +1,25 @@
+diff --git a/runtime/dynamic_integrations.py b/runtime/dynamic_integrations.py
+--- a/runtime/dynamic_integrations.py
++++ b/runtime/dynamic_integrations.py
+@@ -14,7 +14,11 @@ from minimal_credentials import (
+     YikaCredentials,
+ )
+ from minimal_integrations import DisabledYikaCardProvider
+-from minimal_yika import YikaContractIncomplete, YikaProviderDisabled
++from minimal_yika import (
++    YikaContractIncomplete,
++    YikaError,
++    YikaProviderDisabled,
++)
+ 
+ 
+ class DynamicIntegrationError(RuntimeError):
+@@ -427,6 +431,8 @@ class DynamicIntegrations:
+         client = self._yika_slot.test_client(credentials)
+         try:
+             client.ping()
++        except YikaError:
++            raise
+         except Exception:
+             raise DynamicIntegrationUnavailable(
+                 "yika credential test failed"

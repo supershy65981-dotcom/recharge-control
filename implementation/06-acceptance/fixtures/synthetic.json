@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "classification": "SYNTHETIC_ONLY_NOT_REAL",
+  "sentinel": "DO_NOT_ROUTE_OR_NOTIFY",
+  "categories": ["plus", "pro_5x", "pro_20x"],
+  "cdks": [
+    {"category": "plus", "code": "Syn-Plus-Aa01"},
+    {"category": "pro_5x", "code": "Syn-Pro5-Bb02"},
+    {"category": "pro_20x", "code": "Syn-Pro20-Cc03"}
+  ],
+  "store_orders": [
+    {"order_ref": "SYN-STORE-PLUS-001", "category": "plus"},
+    {"order_ref": "SYN-STORE-PRO5-001", "category": "pro_5x"},
+    {"order_ref": "SYN-STORE-PRO20-001", "category": "pro_20x"}
+  ],
+  "processing_orders": [
+    {"order_ref": "SYN-PROCESS-PLUS-001", "category": "plus"},
+    {"order_ref": "SYN-PROCESS-PRO5-001", "category": "pro_5x"},
+    {"order_ref": "SYN-PROCESS-PRO20-001", "category": "pro_20x"}
+  ],
+  "cards": [
+    {"resource_ref": "SYN-CARD-PLUS-001", "category": "plus", "balance_minor": 10000},
+    {"resource_ref": "SYN-CARD-PRO5-001", "category": "pro_5x", "balance_minor": 10000},
+    {"resource_ref": "SYN-CARD-PRO20-001", "category": "pro_20x", "balance_minor": 10000}
+  ]
+}

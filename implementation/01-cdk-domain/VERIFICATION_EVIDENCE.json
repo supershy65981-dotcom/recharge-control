@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "group": "01",
+  "scope": "offline-cdk-domain-owner-verification",
+  "manifest_schema_id": "urn:06-acceptance:delivery-manifest:v1",
+  "target": {
+    "owner": "01-cdk-domain",
+    "delivery_mode": "release_candidate",
+    "release_object": "recharge-app"
+  },
+  "fixed_runtime": {
+    "python": "C:/Users/27945/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "node": "C:/Users/27945/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "node_used": false
+  },
+  "recorded_results": {
+    "synthetic_tests_passed": 45,
+    "synthetic_tests_failed": 0,
+    "suites": [
+      {
+        "name": "01-cdk-domain",
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "name": "07-recharge-app-business-v2-offline-candidate",
+        "passed": 21,
+        "failed": 0,
+        "manifest_owned_by_group_01": false
+      }
+    ],
+    "compileall": {
+      "result": "PASS",
+      "owner_target": "cdk_domain.py tests",
+      "integration_candidate_target": "business_v2"
+    },
+    "tests_or_compile_executed_during_manifest_repair": false
+  },
+  "owner_source_hashes": {
+    "API_CONTRACT.md": "35C9B1B5423FEC49FA4B97E6399742AA410855DACF4E98D51124F03197CF7D5C",
+    "FORWARD_REPAIR.md": "D9DF34727D1231C22A640B7A66B35F00227C0A3C42DFC26638DB84793810F2F4",
+    "cdk_domain.py": "F2BEB5F7AA86CF55B8E5DBE1E04E6E95E8B86883497F3A7896D0E262A7E3C1A2",
+    "migration.sql": "2F5A70AB5C6AD613BB3FFC2526EEC0F36E467326CA020476FD9BA5C1CB6A33DA",
+    "tests/test_cdk_domain.py": "50F1058335437849F762809E2854F1B1A687157729100D93F37C4228FEC1DB45"
+  },
+  "verification": {
+    "artifact_hashes_recomputed": true,
+    "manifest_paths_are_owner_root_relative": true,
+    "cross_root_artifacts_in_owner_manifest": false,
+    "required_manifest_roles_declared": 7
+  },
+  "boundaries": {
+    "synthetic_data_only": true,
+    "fixed_fake_cdks_only": true,
+    "secrets_or_real_values_recorded": false,
+    "volatile_timestamp_recorded": false,
+    "production_service_operation_performed": false,
+    "payment_asset_accessed": false,
+    "real_data_or_credentials_accessed": false,
+    "browser_worker_or_order_executor_used": false,
+    "cross_root_assembly_executed": false,
+    "deployment_authorized": false
+  }
+}

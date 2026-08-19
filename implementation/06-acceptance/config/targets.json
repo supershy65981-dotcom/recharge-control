@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0",
+  "snapshot_date": "2026-08-08",
+  "default_decision": "deny",
+  "manifest_name": "delivery-manifest.json",
+  "groups": {
+    "01": {
+      "owner": "01-cdk-domain",
+      "root": "01-cdk-domain",
+      "delivery_mode": "release_candidate",
+      "release_objects": ["recharge-app"],
+      "observed_paths": [
+        "API_CONTRACT.md",
+        "cdk_domain.py",
+        "FORWARD_REPAIR.md",
+        "migration.sql",
+        "tests/test_cdk_domain.py"
+      ],
+      "required_paths": [
+        "API_CONTRACT.md",
+        "cdk_domain.py",
+        "FORWARD_REPAIR.md",
+        "migration.sql",
+        "tests/test_cdk_domain.py"
+      ],
+      "requires_manifest": true,
+      "required_manifest_roles": [
+        "source",
+        "contract",
+        "synthetic_test",
+        "migration_up",
+        "migration_down_or_forward_repair",
+        "rollback_material",
+        "build_metadata"
+      ],
+      "required_attestations": [
+        "stable_delivery",
+        "synthetic_only",
+        "contract_implementation_migration_aligned",
+        "rollback_material_owner_approved"
+      ],
+      "migration": {
+        "engine": "sqlite",
+        "up": "migration.sql",
+        "down_manifest_role": "migration_down_or_forward_repair"
+      },
+      "test_suite": {
+        "kind": "python_unittest",
+        "directory": "tests",
+        "pattern": "test_*.py"
+      }
+    },
+    "02": {
+      "owner": "02-store-contract",
+      "root": "02-store-contract",
+      "delivery_mode": "handoff_only",
+      "release_objects": [],
+      "observed_paths": [
+        "go.mod",
+        "HARD_GATE.md",
+        "INTEGRATION_CONTRACT.md",
+        "PATCH_LIST.md",
+        "contract/adapter.go",
+        "contract/catalog.go",
+        "contract/errors.go",
+        "contract/fixture_test.go",
+        "contract/ports.go",
+        "contract/secret.go",
+        "contract/service.go",
+        "contract/service_test.go",
+        "contract/types.go"
+      ],
+      "required_paths": [
+        "go.mod",
+        "HARD_GATE.md",
+        "INTEGRATION_CONTRACT.md",
+        "PATCH_LIST.md",
+        "contract/adapter.go",
+        "contract/catalog.go",
+        "contract/errors.go",
+        "contract/fixture_test.go",
+        "contract/ports.go",
+        "contract/secret.go",
+        "contract/service.go",
+        "contract/service_test.go",
+        "contract/types.go"
+      ],
+      "requires_manifest": true,
+      "required_manifest_roles": [
+        "contract",
+        "synthetic_test",
+        "handoff_patch"
+      ],
+      "required_attestations": [
+        "stable_delivery",
+        "synthetic_only",
+        "handoff_only",
+        "payment_assets_excluded"
+      ],
+      "execution": "never_build_or_test_by_06"
+    },
+    "03": {
+      "owner": "03-order-queue",
+      "root": "03-order-queue",
+      "delivery_mode": "release_candidate",
+      "release_objects": ["recharge-app"],
+      "observed_paths": [
+        "API_CONTRACT.md",
+        "MIGRATIONS.md",
+        "migrations/003_add_resource_request_id.forward-repair.sql",
+        "migrations/003_add_resource_request_id.rollback.sql",
+        "order_queue.py",
+        "tests/test_order_queue.py"
+      ],
+      "required_paths": [
+        "API_CONTRACT.md",
+        "MIGRATIONS.md",
+        "migrations/003_add_resource_request_id.forward-repair.sql",
+        "migrations/003_add_resource_request_id.rollback.sql",
+        "order_queue.py",
+        "tests/test_order_queue.py"
+      ],
+      "requires_manifest": true,
+      "required_manifest_roles": [
+        "source",
+        "contract",
+        "synthetic_test",
+        "migration_down_or_forward_repair",
+        "rollback_material",
+        "build_metadata"
+      ],
+      "required_attestations": [
+        "stable_delivery",
+        "synthetic_only",
+        "reservation_decision_contract_frozen",
+        "compensation_contract_frozen",
+        "supersede_manual_required_contract_frozen",
+        "old_request_replay_fails_closed",
+        "manual_requeue_retire_contract_frozen",
+        "request_retired_decoder_regression_present",
+        "manual_requeue_ineligible_rejected",
+        "one_current_request_regression_present",
+        "rollback_material_owner_approved"
+      ],
+      "migration": {
+        "engine": "sqlite",
+        "up": "embedded:OrderQueue.migrate",
+        "down_manifest_role": "migration_down_or_forward_repair"
+      },
+      "test_suite": {
+        "kind": "python_unittest",
+        "directory": "tests",
+        "pattern": "test_*.py"
+      }
+    },
+    "04": {
+      "owner": "04-card-pools",
+      "root": "04-card-pools",
+      "delivery_mode": "release_candidate",
+      "release_objects": ["recharge-control"],
+      "observed_paths": [
+        "card_pool_domain.py",
+        "contracts/EVENTS.md",
+        "contracts/INTERFACE_CONTRACTS.md",
+        "migrations/001_card_pool_domain.sql",
+        "migrations/002_total_use_and_binding_lifecycle.sql",
+        "migrations/FORWARD_REPAIR_DRILL.md",
+        "tests/test_card_pool_domain.py",
+        "tests/test_resource_adapter.py"
+      ],
+      "required_paths": [
+        "card_pool_domain.py",
+        "contracts/EVENTS.md",
+        "contracts/INTERFACE_CONTRACTS.md",
+        "migrations/001_card_pool_domain.sql",
+        "migrations/002_total_use_and_binding_lifecycle.sql",
+        "migrations/FORWARD_REPAIR_DRILL.md",
+        "tests/test_card_pool_domain.py",
+        "tests/test_resource_adapter.py"
+      ],
+      "requires_manifest": true,
+      "required_manifest_roles": [
+        "source",
+        "contract",
+        "synthetic_test",
+        "migration_up",
+        "migration_down_or_forward_repair",
+        "rollback_material",
+        "build_metadata"
+      ],
+      "required_attestations": [
+        "stable_delivery",
+        "synthetic_only",
+        "reservation_decision_contract_frozen",
+        "four_field_reservation_decision_regression_present",
+        "released_binding_supersede_contract_frozen",
+        "request_superseded_regression_present",
+        "supersede_concurrency_regression_present",
+        "manual_requeue_retire_contract_frozen",
+        "request_retired_regression_present",
+        "manual_requeue_retire_concurrency_regression_present",
+        "binding_history_persistent",
+        "external_provider_disabled_by_default",
+        "synthetic_fake_provider_only",
+        "legacy_worker_and_us_relay_calls_absent",
+        "real_notifications_disabled_in_tests",
+        "rollback_material_owner_approved"
+      ],
+      "migration": {
+        "engine": "sqlite",
+        "up": "migrations/001_card_pool_domain.sql",
+        "down_manifest_role": "migration_down_or_forward_repair"
+      },
+      "test_suite": {
+        "kind": "python_unittest",
+        "directory": "tests",
+        "pattern": "test_*.py"
+      }
+    }
+  },
+  "excluded_deliveries": {
+    "04-yika-current-api-material": {
+      "status": "out_of_scope_current_round",
+      "reason": "current YIKA endpoint, authentication, fields, and response shape must not be frozen; replacement provider contract arrives next phase"
+    },
+    "05": {
+      "status": "out_of_scope_current_round",
+      "reason": "legacy Chrome1 execution architecture is retired and the local candidate must not be processed, executed, released, or deleted",
+      "us_exit_owner": "architecture_window_separate_gate"
+    }
+  }
+}

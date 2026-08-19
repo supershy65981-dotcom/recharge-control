@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:06-acceptance:reservation-decision-json-wire:v1",
+  "title": "03/04 ReservationDecision JSON wire contract",
+  "$defs": {
+    "category": {
+      "enum": ["plus", "pro_5x", "pro_20x"]
+    },
+    "reserveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "processing_order_ref",
+        "category",
+        "dispatch_seq",
+        "request_id"
+      ],
+      "properties": {
+        "processing_order_ref": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "category": {"$ref": "#/$defs/category"},
+        "dispatch_seq": {"type": "integer", "minimum": 0},
+        "request_id": {"type": "string", "minLength": 1, "pattern": "\\S"}
+      }
+    },
+    "reservationDecision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reservation_ref",
+            "resource_ref",
+            "reason_code"
+          ],
+          "properties": {
+            "status": {"const": "RESERVED"},
+            "reservation_ref": {"type": "string", "minLength": 1, "pattern": "\\S"},
+            "resource_ref": {"type": "string", "minLength": 1, "pattern": "\\S"},
+            "reason_code": {"type": "null"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reservation_ref",
+            "resource_ref",
+            "reason_code"
+          ],
+          "properties": {
+            "status": {"const": "WAITING_RESOURCE"},
+            "reservation_ref": {"type": "null"},
+            "resource_ref": {"type": "null"},
+            "reason_code": {
+              "enum": [
+                "NO_ELIGIBLE_RESOURCE",
+                "REQUEST_SUPERSEDED",
+                "REQUEST_RETIRED"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "releaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "processing_order_ref",
+        "category",
+        "dispatch_seq",
+        "request_id",
+        "reservation_ref"
+      ],
+      "properties": {
+        "processing_order_ref": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "category": {"$ref": "#/$defs/category"},
+        "dispatch_seq": {"type": "integer", "minimum": 0},
+        "request_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "reservation_ref": {"type": "string", "minLength": 1, "pattern": "\\S"}
+      }
+    },
+    "retireRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "processing_order_ref",
+        "category",
+        "dispatch_seq",
+        "request_id",
+        "reason_code"
+      ],
+      "properties": {
+        "processing_order_ref": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "category": {"$ref": "#/$defs/category"},
+        "dispatch_seq": {"type": "integer", "minimum": 0},
+        "request_id": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "reason_code": {"const": "MANUAL_REQUEUE"}
+      }
+    },
+    "retireDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reservation_ref",
+        "resource_ref",
+        "reason_code"
+      ],
+      "properties": {
+        "status": {"const": "WAITING_RESOURCE"},
+        "reservation_ref": {"type": "null"},
+        "resource_ref": {"type": "null"},
+        "reason_code": {"const": "REQUEST_RETIRED"}
+      }
+    }
+  }
+}

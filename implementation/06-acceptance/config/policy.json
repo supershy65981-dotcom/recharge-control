@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "06-acceptance-offline-release-gates",
+  "default_decision": "deny",
+  "current_stage": "offline_implementation",
+  "current_release_authorization": [],
+  "production": {
+    "allowed_objects": [
+      "recharge-app",
+      "recharge-control"
+    ],
+    "currently_authorized_objects": [],
+    "super_store_sha256": "7EC487E960422F7D9E480FCF703D05C81DEB078D6FBA3FADFC20998227B0A5E8",
+    "group_02_handoff_only": true,
+    "super_store_actions_forbidden": [
+      "build",
+      "start",
+      "stop",
+      "restart",
+      "replace",
+      "deploy",
+      "rollback"
+    ]
+  },
+  "forbidden": {
+    "path_fragments": [
+      "/payment/",
+      "\\\\payment\\\\",
+      "/android/",
+      "\\\\android\\\\",
+      "nginx",
+      "super-store",
+      ".env",
+      "profile",
+      "user data",
+      "edge",
+      "chrome2"
+    ],
+    "extensions": [
+      ".db",
+      ".sqlite",
+      ".sqlite3",
+      ".log",
+      ".pem",
+      ".key",
+      ".pfx",
+      ".p12"
+    ],
+    "sensitive_patterns": [
+      "(?i)\\b(cookie|token|secret|credential|private[_-]?key|access[_-]?(?:key|token))\\b\\s*[:=]\\s*(['\"])[^'\"\\r\\n]{8,}\\2",
+      "(?i)\\b(cookie|token|secret|credential|private[_-]?key|access[_-]?(?:key|token))\\b\\s*:\\s*[A-Za-z0-9+/=_-]{16,}\\s*(?:#.*)?$",
+      "(?i)authorization\\s*[:=]\\s*bearer",
+      "(?i)(password|passwd)\\s*[:=]"
+    ],
+    "payment_patterns": [
+      "(?i)(^|[\\\\/])payment([\\\\/]|$)",
+      "(?i)super-store",
+      "(?i)(nginx.*payment|payment.*nginx)"
+    ]
+  },
+  "required_gates": [
+    "RG-01",
+    "RG-02",
+    "RG-03",
+    "RG-04",
+    "RG-05",
+    "RG-06",
+    "RG-07",
+    "RG-08",
+    "RG-09",
+    "RG-12",
+    "RG-13"
+  ],
+  "workspace": {
+    "architecture_root": "C:\\Users\\27945\\Documents\\ChatGPT\\架构",
+    "write_root": "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\06-acceptance",
+    "approved_input_roots": [
+      "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\01-cdk-domain",
+      "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\02-store-contract",
+      "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\03-order-queue",
+      "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\04-card-pools"
+    ],
+    "approved_architecture_file": "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\ARCHITECTURE.md"
+  },
+  "offline_runtime": {
+    "python": "C:\\Users\\27945\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "node": "C:\\Users\\27945\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe"
+  },
+  "isolation": {
+    "network_mode": "deny_all",
+    "authorized_test_network_exceptions": {
+      "07_HTTP_CORE_TECHNICAL": "numeric_loopback_only_temporary_port"
+    },
+    "allow_real_interfaces": false,
+    "allow_production_databases": false,
+    "allow_production_environment": false,
+    "allow_browser_control": false,
+    "allow_real_notifications": false,
+    "fixture_data_class": "synthetic_only",
+    "required_adapters": [
+      "temporary_database",
+      "fake_balance_provider",
+      "fake_wecom",
+      "frozen_payment_final_state_fixture"
+    ]
+  },
+  "release": {
+    "allowed_object_names": [
+      "recharge-app",
+      "recharge-control"
+    ],
+    "handoff_only_objects": [
+      "02-store-contract-candidate-patch"
+    ],
+    "forbidden_objects": [
+      "super-store",
+      "payment-code",
+      "payment-configuration",
+      "payment-database",
+      "payment-nginx-routes",
+      "android-client",
+      "chrome1-local-archive",
+      "legacy-chrome1-execution",
+      "old-worker",
+      "new-order-executor"
+    ],
+    "requires_all_hard_gates": true,
+    "requires_architecture_window_approval": true
+  },
+  "super_store": {
+    "expected_sha256": "7EC487E960422F7D9E480FCF703D05C81DEB078D6FBA3FADFC20998227B0A5E8",
+    "must_remain_unchanged": true,
+    "verification_mode": "payment_owner_external_attestation_only",
+    "allowed_actions": [],
+    "forbidden_actions": [
+      "read_implementation",
+      "build",
+      "start",
+      "stop",
+      "restart",
+      "replace",
+      "deploy",
+      "rollback"
+    ]
+  },
+  "payment_fixture": {
+    "source": "frozen_final_state_fixture_from_payment_owner",
+    "test_scope": "one_store_order_has_at_most_one_issue_binding",
+    "forbidden_test_scopes": [
+      "payment_implementation",
+      "payment_duplicate_delivery",
+      "payment_out_of_order_delivery",
+      "real_payment_e2e"
+    ]
+  },
+  "legacy_chrome1": {
+    "status": "out_of_scope_current_round",
+    "allowed_actions": [],
+    "preserve_existing_local_material": true,
+    "release_object": false,
+    "us_exit_decision_owner": "architecture_window"
+  },
+  "external_provider": {
+    "status": "replacement_contract_pending_next_phase",
+    "current_provider_must_remain_disabled": true,
+    "allowed_current_scope": [
+      "replaceable_provider_interface",
+      "disabled_state",
+      "category_balance_sync_interface",
+      "error_isolation",
+      "synthetic_fake_adapter"
+    ],
+    "forbidden_current_scope": [
+      "current_endpoint",
+      "current_authentication",
+      "current_request_fields",
+      "current_response_shape",
+      "real_connectivity",
+      "real_authentication_call"
+    ]
+  },
+  "execution_system": {
+    "status": "out_of_scope_current_round",
+    "new_executor_design_or_implementation": false,
+    "automatic_execution_enabled": false,
+    "remote_dispatch_enabled": false,
+    "real_notifications_enabled": false,
+    "new_order_execution_entry_enabled": false,
+    "legacy_worker_calls_allowed": false,
+    "forbidden_code_patterns": [
+      "(?i)chrome[_-]?1",
+      "(?i)(legacy|old)[_-]?worker",
+      "(?i)worker[_-]?(url|endpoint|client)",
+      "(?i)remote[_-]?(dispatch|worker)"
+    ]
+  },
+  "boundary_scan": {
+    "candidate_scope_only": true,
+    "fail_closed": true,
+    "do_not_emit_matching_content": true,
+    "forbidden_path_fragments": [
+      "/payment/",
+      "\\payment\\",
+      "/android/",
+      "\\android\\",
+      "nginx",
+      "super-store"
+    ],
+    "sensitive_name_fragments": [
+      ".env",
+      "cookie",
+      "token",
+      "secret",
+      "credential",
+      "profile",
+      "private_key",
+      "access_key"
+    ]
+  },
+  "external_evidence_gates": {
+    "payment_owner": [
+      "super_store_source_baseline_closed",
+      "super_store_pre_and_post_sha256_unchanged",
+      "payment_mode_enabled",
+      "alipay_monitor_enabled",
+      "first_real_e2e_signed_off"
+    ],
+    "runtime_boundary": [
+      "no_running_dependency_on_us_relay",
+      "legacy_worker_calls_absent",
+      "external_provider_disabled"
+    ]
+  },
+  "hard_gate_ids": [
+    "RG-01",
+    "RG-02",
+    "RG-03",
+    "RG-04",
+    "RG-05",
+    "RG-06",
+    "RG-07",
+    "RG-08",
+    "RG-09",
+    "RG-12",
+    "RG-13"
+  ]
+}

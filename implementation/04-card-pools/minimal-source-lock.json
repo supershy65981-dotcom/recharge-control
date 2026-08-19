@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "owner": "04-card-pools",
+  "candidate_id": "minimal-yika-cat-ssr-v13-20260811",
+  "generated_at_bjt": "2026-08-11T21:03:53+08:00",
+  "artifacts": [
+    {
+      "path": "minimal_card_pool.py",
+      "role": "runtime-domain",
+      "sha256": "BCB9D62DF8877593A5BE26ACE9C146601A324D107DBD2B0621662D85DF923F3F"
+    },
+    {
+      "path": "minimal_integrations.py",
+      "role": "runtime-integrations",
+      "sha256": "2993A71D7D5BA78A19535221102BEEA376D7AF613D8006AAA7712238A5F6C417"
+    },
+    {
+      "path": "minimal_yika.py",
+      "role": "runtime-yika-provider",
+      "sha256": "C6C62B9E0321F9C38408B6BB354A22703F6846C84A83639C4FB3C241CC3FBF09"
+    },
+    {
+      "path": "minimal_group03_port.py",
+      "role": "runtime-card-selection-port",
+      "sha256": "945192139A33E8295F9E189EF80D4A9B520C563DEEF4B78452145D9996313138"
+    },
+    {
+      "path": "minimal_card_pool_console.py",
+      "role": "runtime-card-yika-ssr",
+      "sha256": "CE220529A044D196BB2BFF8EDEF05EAC085DE8B28D9C813893E14A99BD8E5E92"
+    },
+    {
+      "path": "minimal_credentials.py",
+      "role": "runtime-credential-store",
+      "sha256": "2125B05DBD82F9EFE1698AF71C5B67C1A4E7D78490A7913FC6A500319A243471"
+    },
+    {
+      "path": "minimal_admin.py",
+      "role": "runtime-admin-integrations",
+      "sha256": "4DD16E8E3634368F81A38978AEFBDB1325B7F2A8C938928D2210C7D90E5D3231"
+    },
+    {
+      "path": "minimal_session.py",
+      "role": "runtime-customer-session",
+      "sha256": "602FEBBEA076C9FA90D953F4F679CA2490E898A625FA9C090449B4A689AEC2DC"
+    },
+    {
+      "path": "dynamic_integrations.py",
+      "role": "runtime-dynamic-integrations",
+      "sha256": "7C41C50607517381ED85F2D6F751950C5DB3062B8BA9F4DBC6AEB74E88BEDA0B"
+    },
+    {
+      "path": "unified_console.py",
+      "role": "runtime-unified-ssr",
+      "sha256": "BC9DAF0EC4FB9AAB583625EB8F3076344DFB88112A62E1384B239B0DDF9352CD"
+    },
+    {
+      "path": "application.py",
+      "role": "runtime-wsgi-router",
+      "sha256": "4D4D8B2CE0845FC121453863B3A639172A6AC67D821EF8AFE8B8C53161362D32"
+    },
+    {
+      "path": "production_host_adapter.py",
+      "role": "runtime-production-boundary",
+      "sha256": "39FE62B0BFACBE97F774BAA4BCE6772756C454B1100988175DFFF16AC5576BB8"
+    },
+    {
+      "path": "templates/minimal_card_pool_console.html",
+      "role": "runtime-template",
+      "sha256": "431A43F2837B45BFEDFAAFFADBAF62389C1E1A642E14A8DEF0C3744BA7E953A1"
+    },
+    {
+      "path": "minimal_migrations/001_minimal_card_pools.sql",
+      "role": "migration",
+      "sha256": "2CFC0A966BC1D8D2534DFAC537ECAA9FA0144F5354D58273102220BCBCE1EF5D"
+    },
+    {
+      "path": "minimal_migrations/002_atomic_order_lock.sql",
+      "role": "migration",
+      "sha256": "69F5325CF7BC6F2C15CE94E87F8F57BA8CBF5610DE6E6E6A911ED6CD8F821A9F"
+    },
+    {
+      "path": "minimal_migrations/003_yika_card_operations.sql",
+      "role": "migration",
+      "sha256": "7DE76A46BBCCB5D6F7941810D1557FF5525C7E5343A7921DEFDA577C020E7066"
+    },
+    {
+      "path": "tests/test_minimal_card_pool.py",
+      "role": "owner-test",
+      "sha256": "CE39D562500D6268E89366FAF0C1AF0DEA119A4D8E7DB8345F9FFC9968AFC083"
+    },
+    {
+      "path": "tests/test_minimal_integrations.py",
+      "role": "owner-test",
+      "sha256": "C60F67E5A1AFF9B4FF67746542072C22770FA262F29A015A09CC4AB64E95E981"
+    },
+    {
+      "path": "tests/test_minimal_yika.py",
+      "role": "owner-test",
+      "sha256": "A8C09C452B0221DBB67E062BAA22DC2A7B6DC099C181923EB18F517AB8CDED51"
+    },
+    {
+      "path": "tests/test_minimal_group03_port.py",
+      "role": "owner-test",
+      "sha256": "86D094AF5FF152A6472632E2F437ABDF4E846FACAB668E19754A867FCF52085A"
+    },
+    {
+      "path": "tests/test_minimal_card_pool_console.py",
+      "role": "owner-test",
+      "sha256": "9F2E36F31A35FF19036BE07ED6C68508D9FC50B5C6B3E605D3FC73B890BC75B8"
+    },
+    {
+      "path": "tests/test_minimal_credentials.py",
+      "role": "owner-test",
+      "sha256": "74D5E2791915B1F8F9FB3366B8488251FA830536DEEB386FCCF4E2639B091A03"
+    },
+    {
+      "path": "tests/test_minimal_admin.py",
+      "role": "owner-test",
+      "sha256": "83B47816F16B3352DEF133E45DAB0BA5C46F248F8465FF287CF59755F3AC91DB"
+    },
+    {
+      "path": "tests/test_minimal_session.py",
+      "role": "owner-test",
+      "sha256": "757C3AE5B689AECD3336DAE7EA1F8914DA5107910A1AABE541BC2FB57DFD2A03"
+    },
+    {
+      "path": "tests/test_session_production_wiring.py",
+      "role": "owner-test",
+      "sha256": "8B1A6248C32A6D4DE7BFDA85215DB395B82C7C93A0E54B31F301D1E80EA8C469"
+    },
+    {
+      "path": "tests/test_unified_console.py",
+      "role": "owner-test",
+      "sha256": "AC4E31E580E39401D4AC78117BE874CA27686D276A6B28062B6D28AF8CC44C19"
+    },
+    {
+      "path": "tests/test_dynamic_yika_credentials.py",
+      "role": "owner-test",
+      "sha256": "77E3ABD8E194C388A30E143E51480DEA4ED4CF73288ADACD8C7ABD3F51CB710F"
+    },
+    {
+      "path": "tests/test_origin_security.py",
+      "role": "owner-test",
+      "sha256": "542B08BBDDF166B70155B392DFB83BDD88DCDCC5263E93CE2837907141417B20"
+    }
+  ],
+  "excluded": [
+    "card_pool_domain.py",
+    "tests/test_card_pool_domain.py",
+    "tests/test_resource_adapter.py",
+    "DYNAMIC_INTEGRATIONS_YIKA_P0.patch",
+    "delivery-manifest.json",
+    "delivery-manifest.json.sha256",
+    "contracts/**",
+    "migrations/**",
+    "minimal_migrations/FORWARD_REPAIR.md",
+    "ROLLBACK_EVIDENCE.md",
+    "VERIFICATION_EVIDENCE.json",
+    "__pycache__/**",
+    ".pytest_cache/**",
+    "any implementation/09-release manifest, historical dynamic-integrations work copy, or copied runtime"
+  ]
+}

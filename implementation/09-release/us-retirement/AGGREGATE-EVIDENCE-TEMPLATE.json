@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "execution_status": "NOT_EXECUTED",
+  "scope": "US_CHROME1_WORKER",
+  "approval_ref": "<NON_SENSITIVE_APPROVAL_REFERENCE>",
+  "relay_dependency_boundary": {
+    "mandatory_us_relay_runtime_dependency_count": "<NON_NEGATIVE_INTEGER>",
+    "live_yika_api_call_performed": false,
+    "existing_provider_state": "DISABLED",
+    "replacement_provider_contract": "NEXT_PHASE_INJECTION_PENDING",
+    "verified_by_role": "<ROLE>",
+    "verified_at": "<TIMESTAMP>"
+  },
+  "assignment_freeze": {
+    "group_03_confirmed": "<BOOLEAN>",
+    "freeze_at": "<TIMESTAMP>",
+    "new_assignments_after_freeze": "<NON_NEGATIVE_INTEGER>"
+  },
+  "inflight": {
+    "captured_at": "<TIMESTAMP>",
+    "active_leases": "<NON_NEGATIVE_INTEGER>",
+    "executing_tasks": "<NON_NEGATIVE_INTEGER>",
+    "pending_result_confirmations": "<NON_NEGATIVE_INTEGER>",
+    "unresolved_exceptions": "<NON_NEGATIVE_INTEGER>",
+    "approved_exception_refs": []
+  },
+  "entry_points": {
+    "primary_consumer_stopped": "<BOOLEAN>",
+    "polling_stopped": "<BOOLEAN>",
+    "result_retry_stopped": "<BOOLEAN>",
+    "manual_start_blocked": "<BOOLEAN>",
+    "autostart_blocked": "<BOOLEAN>",
+    "unexpected_entry_points": "<NON_NEGATIVE_INTEGER>"
+  },
+  "legacy_boundary": {
+    "legacy_chrome1_candidate_excluded": "<BOOLEAN>",
+    "current_service_reference_count": "<NON_NEGATIVE_INTEGER>",
+    "current_release_publication_count": "<NON_NEGATIVE_INTEGER>",
+    "automatic_execution_entry_count": "<NON_NEGATIVE_INTEGER>",
+    "remote_dispatch_entry_count": "<NON_NEGATIVE_INTEGER>",
+    "real_notification_entry_count": "<NON_NEGATIVE_INTEGER>",
+    "new_order_execution_entry_count": "<NON_NEGATIVE_INTEGER>",
+    "replacement_executor_design_count": "<NON_NEGATIVE_INTEGER>",
+    "evidence_ref": "<LOCAL_NON_SENSITIVE_REFERENCE>"
+  },
+  "credential_revocation": {
+    "separately_approved": "<BOOLEAN>",
+    "credential_values_accessed": false,
+    "revocation_verified": "<BOOLEAN>",
+    "evidence_ref": "<NON_SENSITIVE_REFERENCE>"
+  },
+  "observation": {
+    "window_start": "<TIMESTAMP>",
+    "window_end": "<TIMESTAMP>",
+    "new_assignments": "<NON_NEGATIVE_INTEGER>",
+    "active_leases": "<NON_NEGATIVE_INTEGER>",
+    "executing_tasks": "<NON_NEGATIVE_INTEGER>",
+    "pending_results": "<NON_NEGATIVE_INTEGER>",
+    "poll_or_heartbeat_activity": "<NON_NEGATIVE_INTEGER>",
+    "entry_point_recoveries": "<NON_NEGATIVE_INTEGER>",
+    "legacy_worker_calls": "<NON_NEGATIVE_INTEGER>"
+  },
+  "decision": {
+    "ready_for_separately_authorized_retirement": "<BOOLEAN>",
+    "signed_by_role": "<ROLE>",
+    "signed_at": "<TIMESTAMP>"
+  }
+}

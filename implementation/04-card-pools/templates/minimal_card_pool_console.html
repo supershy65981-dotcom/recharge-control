@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{PAGE_TITLE}} | 运营控制台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Microsoft YaHei", Arial, sans-serif;
+      color: #17212b;
+      background: #f3f5f7;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; }
+    body { min-height: 100vh; background: #f3f5f7; }
+    a { color: inherit; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+    aside { background: #17212b; color: #dbe4ec; padding: 20px 12px; }
+    .brand { display: block; margin: 0 10px 22px; color: #fff; font-size: 17px; font-weight: 700; }
+    .main-nav { display: grid; gap: 3px; }
+    .main-nav a { min-height: 38px; padding: 9px 10px; border-radius: 4px; color: #bfcbd6; text-decoration: none; }
+    .main-nav a:hover, .main-nav a.active { color: #fff; background: #2a3947; }
+    main { min-width: 0; padding: 22px 24px 40px; }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 5px; font-size: 22px; letter-spacing: 0; }
+    h2 { font-size: 16px; letter-spacing: 0; }
+    p { color: #66727d; font-size: 13px; }
+    .page-head { display: flex; justify-content: space-between; gap: 16px; align-items: start; margin-bottom: 16px; }
+    .refresh-note { max-width: 520px; margin: 0; text-align: right; }
+    .notice, .state-warning { padding: 10px 12px; border: 1px solid #c8d8e5; border-radius: 4px; background: #edf6fc; color: #23445c; }
+    .notice { margin-bottom: 14px; }
+    .state-warning { border-color: #e0cf9a; background: #fff8df; color: #65521d; }
+    .tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid #cfd6dc; margin-bottom: 14px; }
+    .tabs a { flex: 0 0 auto; padding: 8px 12px; border-bottom: 3px solid transparent; color: #56636f; text-decoration: none; }
+    .tabs a.active { color: #1261a0; border-color: #1261a0; font-weight: 700; }
+    .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 12px; }
+    .filter-grid { display: flex; flex-wrap: wrap; gap: 7px; align-items: end; }
+    .filter-grid label, .form-grid label { display: grid; gap: 4px; color: #56636f; font-size: 12px; }
+    .compact-filter { justify-content: start; }
+    input, select, button, .button-link {
+      min-height: 34px;
+      max-width: 100%;
+      border: 1px solid #aeb9c3;
+      border-radius: 4px;
+      background: #fff;
+      padding: 6px 9px;
+      font: inherit;
+      letter-spacing: 0;
+    }
+    button, .button-link { cursor: pointer; color: #fff; background: #1261a0; border-color: #1261a0; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+    button:hover, .button-link:hover { background: #0d4e82; }
+    button:disabled { cursor: not-allowed; background: #87929c; border-color: #87929c; }
+    form { margin: 0; }
+    .inline-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; }
+    .form-grid button { align-self: end; }
+    .form-note { grid-column: 1 / -1; margin: 0; }
+    .action-stack { display: grid; gap: 10px; }
+    .bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 8px; padding: 10px 12px; border: 1px solid #d4dbe1; background: #fff; }
+    .bulk-actions label { display: grid; gap: 4px; color: #56636f; font-size: 12px; }
+    .bulk-actions .check-label { display: flex; min-height: 34px; flex-direction: row; align-items: center; gap: 7px; }
+    .bulk-actions input[type="checkbox"], .select-cell input[type="checkbox"] { width: 18px; min-height: 18px; margin: 0; padding: 0; }
+    .select-cell { width: 42px; text-align: center; }
+    .fee-output { min-height: 34px; display: inline-flex; align-items: center; color: #56636f; font-size: 12px; }
+    .table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #d4dbe1; background: #fff; }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #e2e7eb; text-align: left; vertical-align: top; font-size: 13px; overflow-wrap: anywhere; }
+    th { background: #edf1f4; color: #46525d; font-weight: 700; white-space: nowrap; }
+    td small { display: block; margin-top: 4px; color: #73808a; }
+    code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+    .tag { display: inline-block; padding: 2px 6px; border: 1px solid #c8d0d7; border-radius: 4px; background: #f5f7f8; color: #46525d; font-size: 11px; white-space: nowrap; }
+    .tag.ok { border-color: #a9cfb8; background: #eef8f1; color: #22623a; }
+    .tag.warn { border-color: #e2c878; background: #fff8df; color: #715915; }
+    .tag.neutral { color: #59656f; }
+    details > summary { cursor: pointer; color: #1261a0; white-space: nowrap; }
+    .drawer-body { width: min(440px, 72vw); padding: 12px 0 4px; }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(23, 33, 43, .32); }
+    .side-drawer {
+      position: fixed;
+      inset: 0 0 0 auto;
+      z-index: 31;
+      display: flex;
+      width: min(440px, 100vw);
+      min-width: 0;
+      flex-direction: column;
+      border-left: 1px solid #c7d0d8;
+      background: #fff;
+      box-shadow: -12px 0 32px rgba(23, 33, 43, .18);
+    }
+    .drawer-head { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid #d4dbe1; }
+    .drawer-head h2 { margin-bottom: 4px; }
+    .drawer-close { display: inline-grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid #c7d0d8; border-radius: 4px; color: #46525d; background: #fff; font-size: 24px; line-height: 1; text-decoration: none; }
+    .drawer-close:hover { color: #17212b; background: #edf1f4; }
+    .drawer-content { min-height: 0; overflow-y: auto; padding: 16px; }
+    .drawer-content > form { margin-bottom: 14px; }
+    dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0 0 12px; }
+    dt { color: #66727d; font-size: 12px; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)); gap: 1px; margin-bottom: 18px; border: 1px solid #d4dbe1; background: #d4dbe1; }
+    .metrics div { padding: 14px; background: #fff; }
+    .metrics dt { margin-bottom: 7px; }
+    .metrics dd { font-size: 20px; font-weight: 700; }
+    .split-band { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr); gap: 18px; }
+    .split-band > div, .split-band > details { min-width: 0; padding: 16px; border: 1px solid #d4dbe1; background: #fff; }
+    .split-band .table-scroll table { min-width: 0; table-layout: fixed; }
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+    .pagination .button-link { display: inline-flex; align-items: center; justify-content: center; }
+    .pagination .disabled { cursor: not-allowed; border-color: #87929c; background: #87929c; }
+    .sensitive-card-material code { font-size: 15px; font-weight: 700; letter-spacing: .04em; }
+    .muted, .empty { color: #6d7983; }
+    .empty { padding: 32px; text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+      aside { padding: 10px 12px; }
+      .brand { margin: 0 0 8px; }
+      .main-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+      .main-nav a { min-width: 0; text-align: center; white-space: nowrap; }
+      main { padding: 16px 12px 30px; }
+      .toolbar, .page-head { align-items: stretch; flex-direction: column; }
+      .refresh-note { max-width: none; text-align: left; }
+      .metrics { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .split-band { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .filter-grid, .form-grid { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .filter-grid > *, .form-grid > * { min-width: 0; width: 100%; }
+      .main-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .optional-mobile { display: none; }
+      table { min-width: 520px; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .drawer-body { width: min(360px, 68vw); }
+      .side-drawer { width: 100vw; border-left: 0; }
+      .bulk-actions { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 420px) {
+      .filter-grid, .form-grid { grid-template-columns: 1fr; }
+      .bulk-actions { grid-template-columns: 1fr; }
+      .toolbar > *, .inline-form > * { min-width: 0; max-width: 100%; }
+      .page-head button, .page-head .button-link { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <span class="brand">运营控制台</span>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="/console/overview"{{ACTIVE_OVERVIEW}}>概览</a>
+        <a href="/console/orders"{{ACTIVE_ORDERS}}>订单</a>
+        <a href="/console/cdks"{{ACTIVE_CDK}}>CDK</a>
+        <a href="/console/cards"{{ACTIVE_CARDS}}>卡池</a>
+        <a href="/console/yika/account"{{ACTIVE_YIKA_ACCOUNT}}>YIKA 账户</a>
+        <a href="/console/yika/operations"{{ACTIVE_YIKA_OPERATIONS}}>YIKA 操作</a>
+        <a href="/console/integrations"{{ACTIVE_INTEGRATIONS}}>集成配置</a>
+        <a href="/console/cat/manual"{{ACTIVE_CAT_MANUAL}}>手动 CAT</a>
+      </nav>
+    </aside>
+    <main>{{NOTICE}}{{CONTENT}}</main>
+  </div>
+  <script>
+    (() => {
+      document.querySelectorAll('[data-fee-form]').forEach((form) => {
+        const amount = form.querySelector('[name="amount_usd"]');
+        const output = form.querySelector('[data-fee-output]');
+        if (!amount || !output) return;
+        let lastQuoteKey = null;
+        const quoteFee = async () => {
+          const numericAmount = Number(amount.value);
+          const normalizedAmount = Number.isFinite(numericAmount)
+            ? numericAmount.toFixed(2)
+            : amount.value.trim();
+          const bin = form.querySelector('[name="card_bin_code"]');
+          const normalizedBin = bin ? bin.value.trim() : '';
+          const quoteKey = [
+            form.dataset.operation,
+            normalizedAmount,
+            normalizedBin,
+            form.dataset.cardId || '',
+          ].join('\u0000');
+          if (quoteKey === lastQuoteKey) return;
+          lastQuoteKey = quoteKey;
+          const values = new URLSearchParams({
+            operation_type: form.dataset.operation,
+            amount_usd: normalizedAmount,
+          });
+          if (bin) values.set('card_bin_code', normalizedBin);
+          if (form.dataset.cardId) values.set('card_id', form.dataset.cardId);
+          try {
+            const response = await fetch('/console/yika/fee-quote', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+              body: values,
+              redirect: 'error',
+            });
+            const result = await response.json();
+            if (response.ok) {
+              output.textContent = `手续费 $${result.total_fee_usd}`;
+            } else {
+              lastQuoteKey = null;
+              output.textContent = '暂无法试算';
+            }
+          } catch (_) {
+            lastQuoteKey = null;
+            output.textContent = '暂无法试算';
+          }
+        };
+        amount.addEventListener('change', quoteFee);
+        amount.addEventListener('blur', quoteFee);
+      });
+      document.querySelectorAll('[data-bulk-card-form]').forEach((form) => {
+        const selectAll = form.querySelector('[data-select-all-cards]');
+        const cards = Array.from(form.querySelectorAll('[data-card-select]:not(:disabled)'));
+        const target = form.querySelector('select[name="target_pool"]');
+        const submit = form.querySelector('[data-bulk-move-submit]');
+        if (!selectAll) return;
+        const reflect = () => {
+          const selected = cards.filter((item) => item.checked).length;
+          selectAll.checked = cards.length > 0 && selected === cards.length;
+          selectAll.indeterminate = selected > 0 && selected < cards.length;
+          if (submit) submit.disabled = selected === 0 || !target || target.value === '';
+        };
+        selectAll.addEventListener('change', () => {
+          cards.forEach((item) => { item.checked = selectAll.checked; });
+          reflect();
+        });
+        cards.forEach((item) => item.addEventListener('change', reflect));
+        if (target) target.addEventListener('change', reflect);
+        reflect();
+      });
+      document.querySelectorAll('[data-card-move-form]').forEach((form) => {
+        const target = form.querySelector('select[name="target_pool"]');
+        const submit = form.querySelector('button[type="submit"]');
+        if (!target || !submit) return;
+        const reflect = () => { submit.disabled = target.value === ''; };
+        target.addEventListener('change', reflect);
+        reflect();
+      });
+      document.querySelectorAll('[data-copy-cdks]').forEach((button) => {
+        const section = button.closest('section');
+        const status = section ? section.querySelector('[data-copy-cdks-status]') : null;
+        if (!section) return;
+        button.addEventListener('click', async () => {
+          const values = Array.from(
+            section.querySelectorAll('[data-cdk-plaintext]'),
+            (input) => input.value,
+          ).filter((value) => value !== '');
+          const plaintext = values.join('\n');
+          let copied = false;
+          if (plaintext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(plaintext);
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+          }
+          if (plaintext && !copied) {
+            const fallback = document.createElement('textarea');
+            fallback.value = plaintext;
+            fallback.setAttribute('readonly', '');
+            fallback.style.position = 'fixed';
+            fallback.style.opacity = '0';
+            document.body.appendChild(fallback);
+            fallback.select();
+            try {
+              copied = document.execCommand('copy');
+            } catch (_) {
+              copied = false;
+            }
+            fallback.remove();
+          }
+          if (status) {
+            status.textContent = copied
+              ? `${values.length} 个 CDK 已复制`
+              : '复制失败，请手动选择 CDK';
+          }
+        });
+      });
+      document.querySelectorAll('[data-copy-session]').forEach((button) => {
+        const section = button.closest('section');
+        const source = section ? section.querySelector('[data-session-plaintext]') : null;
+        const status = section ? section.querySelector('[data-copy-session-status]') : null;
+        if (!source) return;
+        button.addEventListener('click', async () => {
+          const plaintext = source.value;
+          let copied = false;
+          if (plaintext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(plaintext);
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+          }
+          if (plaintext && !copied) {
+            source.select();
+            try {
+              copied = document.execCommand('copy');
+            } catch (_) {
+              copied = false;
+            }
+            source.setSelectionRange(0, 0);
+          }
+          if (status) {
+            status.textContent = copied
+              ? 'Session JSON 已复制'
+              : '复制失败，请手动选择 Session JSON';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

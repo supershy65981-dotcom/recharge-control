@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "classification": "FROZEN_SYNTHETIC_FINAL_STATE_CONTRACT",
+  "scope": "consumer_contract_only",
+  "events": [
+    {
+      "event_ref": "SYN-FINAL-SUCCESS-001",
+      "order_ref": "SYN-STORE-PLUS-001",
+      "final_state": "final_success",
+      "expected_issue_binding_count": 1
+    },
+    {
+      "event_ref": "SYN-FINAL-UNPAID-TIMEOUT-001",
+      "order_ref": "SYN-STORE-PRO5-001",
+      "final_state": "final_unpaid_timeout",
+      "expected_issue_binding_count": 0
+    }
+  ],
+  "excluded_cases": [
+    "payment_implementation",
+    "payment_duplicate_delivery",
+    "payment_out_of_order_delivery",
+    "real_payment_e2e"
+  ]
+}

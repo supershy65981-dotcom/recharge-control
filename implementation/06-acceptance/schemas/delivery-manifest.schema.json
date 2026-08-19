@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:06-acceptance:delivery-manifest:v1",
+  "title": "06 offline delivery manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "group",
+    "delivery_mode",
+    "artifacts",
+    "attestations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "group": {"enum": ["01", "02", "03", "04"]},
+    "delivery_mode": {
+      "enum": ["release_candidate", "handoff_only"]
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "role"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          },
+          "role": {
+            "enum": [
+              "source",
+              "contract",
+              "synthetic_test",
+              "migration_up",
+              "migration_down_or_forward_repair",
+              "rollback_material",
+              "build_metadata",
+              "handoff_patch"
+            ]
+          },
+          "release_object": {
+            "enum": [
+              "recharge-app",
+              "recharge-control",
+              "02-store-contract-candidate-patch"
+            ]
+          }
+        }
+      }
+    },
+    "attestations": {
+      "type": "object",
+      "additionalProperties": {"type": "boolean"}
+    },
+    "notes": {"type": "string", "maxLength": 2000}
+  }
+}

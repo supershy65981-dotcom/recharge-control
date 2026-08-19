@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "group": "04",
+  "scope": "offline-card-pool-owner-verification",
+  "manifest_schema_id": "urn:06-acceptance:delivery-manifest:v1",
+  "target": {
+    "owner": "04-card-pools",
+    "delivery_mode": "release_candidate",
+    "release_object": "recharge-control"
+  },
+  "verification": {
+    "approved_absolute_python_runtime": true,
+    "owner_synthetic_tests_passed": 51,
+    "adapter_concurrency_stress_rounds_passed": 5,
+    "artifact_hashes_recomputed": true,
+    "manifest_paths_are_owner_root_relative": true,
+    "cross_root_artifacts_in_owner_manifest": false
+  },
+  "boundaries": {
+    "synthetic_data_only": true,
+    "external_provider_enabled": false,
+    "real_notification_sent": false,
+    "legacy_worker_or_us_relay_called": false,
+    "browser_or_order_executor_used": false,
+    "production_service_operation_performed": false,
+    "payment_asset_accessed": false,
+    "real_data_or_credentials_accessed": false,
+    "deployment_authorized": false
+  }
+}

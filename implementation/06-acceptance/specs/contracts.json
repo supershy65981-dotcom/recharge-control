@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "status": "formal_owner_and_http_core_snapshot",
+  "authoritative_scope": "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\ARCHITECTURE.md",
+  "fixed_values": {
+    "categories": ["plus", "pro_5x", "pro_20x"],
+    "public_pool_is_selectable": false,
+    "super_store_target_sha256": "7EC487E960422F7D9E480FCF703D05C81DEB078D6FBA3FADFC20998227B0A5E8"
+  },
+  "delivery_sources": [
+    {
+      "owner": "01",
+      "root": "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\01-cdk-domain",
+      "contract": "API_CONTRACT.md",
+      "implementation": "cdk_domain.py",
+      "migration": "migration.sql",
+      "tests": ["tests/test_cdk_domain.py"],
+      "readiness": "ready_owner_staged_acceptance"
+    },
+    {
+      "owner": "03",
+      "root": "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\03-order-queue",
+      "contract": "API_CONTRACT.md",
+      "implementation": "order_queue.py",
+      "migration": "order_queue.py::_SCHEMA",
+      "tests": ["tests/test_order_queue.py"],
+      "readiness": "ready_owner_staged_acceptance"
+    },
+    {
+      "owner": "04",
+      "root": "C:\\Users\\27945\\Documents\\ChatGPT\\架构\\implementation\\04-card-pools",
+      "contracts": [
+        "contracts/INTERFACE_CONTRACTS.md",
+        "contracts/EVENTS.md"
+      ],
+      "implementation": "card_pool_domain.py",
+      "migration": "migrations/001_card_pool_domain.sql",
+      "tests": [
+        "tests/test_card_pool_domain.py",
+        "tests/test_resource_adapter.py"
+      ],
+      "readiness": "ready_owner_staged_acceptance"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "C01-01-TO-03-SUBMISSION",
+      "status": "ready_via_07_http_core_staged_integration",
+      "producer": {
+        "owner": "01",
+        "operation": "CdkDomain.submit(raw_cdk, processing_order_ref, idempotency_key, now=None)",
+        "observed_output": [
+          "processing_order_ref",
+          "cdk_id",
+          "category",
+          "status",
+          "submitted_at"
+        ]
+      },
+      "consumer": {
+        "owner": "03",
+        "operation": "OrderQueue.create_order(processing_order_ref, category, request_id)"
+      },
+      "mapping": {
+        "processing_order_ref": "SubmissionResult.processing_order_ref",
+        "category": "SubmissionResult.category (authoritative and immutable)",
+        "request_id": "07 BusinessService owns the integration idempotency reference and creates at most one 03 order"
+      },
+      "forbidden_inputs": [
+        "raw_cdk",
+        "expected_category",
+        "customer_identity",
+        "account_identity"
+      ],
+      "assertions": [
+        "one accepted submission creates at most one processing order",
+        "03 stores no CDK plaintext and never recalculates category",
+        "cross-domain failure has an owner-approved idempotent compensation path"
+      ]
+    },
+    {
+      "id": "C02-03-TO-04-RESERVATION",
+      "status": "ready_owner_and_staged_wire",
+      "producer": {
+        "owner": "03",
+        "operation": "encode reserve request mapping as UTF-8 JSON",
+        "request_fields": [
+          "processing_order_ref",
+          "category",
+          "dispatch_seq",
+          "request_id"
+        ]
+      },
+      "consumer": {
+        "owner": "04",
+        "operation": "decode reserve request JSON and encode ReservationDecision JSON",
+        "response_fields": [
+          "status",
+          "reservation_ref",
+          "resource_ref",
+          "reason_code"
+        ],
+        "release_request_fields": [
+          "processing_order_ref",
+          "category",
+          "dispatch_seq",
+          "request_id",
+          "reservation_ref"
+        ],
+        "retire_request_fields": [
+          "processing_order_ref",
+          "category",
+          "dispatch_seq",
+          "request_id",
+          "reason_code"
+        ],
+        "retire_request_reason_code": "MANUAL_REQUEUE",
+        "retire_success_decision": {
+          "status": "WAITING_RESOURCE",
+          "reservation_ref": null,
+          "resource_ref": null,
+          "reason_code": "REQUEST_RETIRED"
+        }
+      },
+      "response_combinations": [
+        {
+          "status": "RESERVED",
+          "reservation_ref": "non-empty string",
+          "resource_ref": "non-empty string",
+          "reason_code": null
+        },
+        {
+          "status": "WAITING_RESOURCE",
+          "reservation_ref": null,
+          "resource_ref": null,
+          "reason_code": "NO_ELIGIBLE_RESOURCE"
+        },
+        {
+          "status": "WAITING_RESOURCE",
+          "reservation_ref": null,
+          "resource_ref": null,
+          "reason_code": "REQUEST_SUPERSEDED"
+        },
+        {
+          "status": "WAITING_RESOURCE",
+          "reservation_ref": null,
+          "resource_ref": null,
+          "reason_code": "REQUEST_RETIRED"
+        }
+      ],
+      "forbidden_outputs_to_03": [
+        "internal reservation_id",
+        "card_id",
+        "balance_minor",
+        "card_details",
+        "idempotent_replay"
+      ],
+      "assertions": [
+        "reserve request, response, and release request use exact 4/4/5 key sets",
+        "ordinary reserve remains exactly four keys and never carries reason_code",
+        "manual retire uses a separate exact five-key request with MANUAL_REQUEUE and no reservation_ref",
+        "retire success and idempotent replay return exactly WAITING_RESOURCE/null/null/REQUEST_RETIRED",
+        "retire rejection or timeout leaves the old binding unchanged and lets 03 allocate no new dispatch_seq or request_id",
+        "both references are opaque and non-empty only for RESERVED",
+        "WAITING_RESOURCE uses null references and NO_ELIGIBLE_RESOURCE",
+        "a released old request is permanently superseded and replays only REQUEST_SUPERSEDED",
+        "a replacement request is allowed only after confirmed release and no active lease, occupancy, or pending result",
+        "release failure, timeout, or uncertainty creates no replacement and requires manual handling in 03",
+        "concurrent old and replacement requests leave at most one current binding",
+        "manual tail requeue is a separate path available only to a never-reserved WAITING_RESOURCE/NO_ELIGIBLE_RESOURCE binding with no reservation, lease, occupancy, or pending result",
+        "eligible manual requeue atomically retires the old binding with MANUAL_REQUEUE before one new dispatch_seq and request_id become current",
+        "a retired old request permanently replays only REQUEST_RETIRED and is never retried as ordinary no-resource waiting",
+        "manual requeue is rejected after any reservation, uncertain compensation, lease, occupancy, or pending result",
+        "SUPERSEDED and RETIRED histories remain permanent while all races preserve at most one CURRENT binding",
+        "any missing, extra, mistyped, or invalid-combination field fails closed",
+        "local Python type identity and field declarations are not cross-process assertions",
+        "03 failure after a committed reservation releases without leaving an orphan lease"
+      ],
+      "remaining_gates": []
+    },
+    {
+      "id": "C03-04-TO-03-RECOVERY",
+      "status": "out_of_scope_next_provider_contract_phase",
+      "producer": {
+        "owner": "04",
+        "event": "category_resource_recovered",
+        "observed_envelope": [
+          "id",
+          "event_type",
+          "dedup_token",
+          "incident_id",
+          "category",
+          "payload",
+          "created_at"
+        ]
+      },
+      "consumer": {
+        "owner": "03",
+        "operation": "OrderQueue.restore_category(category, request_id)"
+      },
+      "unresolved": [
+        "which event field becomes request_id",
+        "required resource version is not explicit in the observed 04 DTO",
+        "delivery acknowledgement and replay ownership"
+      ],
+      "assertions": [
+        "replay does not create duplicate restore audit",
+        "current dispatch_seq remains unchanged",
+        "processing orders are not preempted"
+      ]
+    },
+    {
+      "id": "C04-RESULT-FANOUT",
+      "status": "out_of_scope_next_executor_phase",
+      "producer": {
+        "owner": "future-execution-adapter",
+        "input": "one synthetic idempotent business-result fact"
+      },
+      "consumers": [
+        "03: OrderQueue.record_result(processing_order_ref, status, request_id)",
+        "04: CardPoolDomain.record_result(processing_order_ref=..., request_id=..., outcome=...)"
+      ],
+      "assertions": [
+        "03 state and 04 counter each change at most once",
+        "one consumer failure is retryable without replaying the other side effect",
+        "no browser or payment payload crosses either boundary"
+      ],
+      "scope_note": "No executor or result producer is delivered in this round; retain as a future contract only"
+    },
+    {
+      "id": "C05-MIGRATION-SEQUENCE",
+      "status": "ready_owner_staged_migration_probes",
+      "owners": ["01", "03", "04"],
+      "forward_sequence": [
+        "01 migration.sql on a new synthetic CDK database",
+        "03 OrderQueue.migrate using order_queue.py::_SCHEMA on a separate synthetic order database",
+        "04 migrations/001_card_pool_domain.sql on a separate synthetic card database"
+      ],
+      "constraints": [
+        "never apply to an existing or production database",
+        "each forward step must be idempotent",
+        "hash and schema must remain stable for the whole rehearsal",
+        "each owner provides staged rollback, backup restore, or approved forward-fix evidence"
+      ]
+    },
+    {
+      "id": "C06-02-PAYMENT-BOUNDARY",
+      "status": "frozen_external_boundary",
+      "owner": "02/payment-owner",
+      "accepted_input": "frozen final-state synthetic fixture only",
+      "acceptance_assertion": "one commerce order creates at most one issuance binding",
+      "prohibited": [
+        "payment implementation tests",
+        "payment duplicate or out-of-order behavior tests",
+        "super-store start, stop, build, replacement, restart, or deployment",
+        "direct production release of the 02 candidate patch"
+      ]
+    }
+  ],
+  "static_conflicts": [
+    {
+      "id": "X01",
+      "severity": "resolved",
+      "owner": "01",
+      "summary": "01 contract, implementation, migration, tests, and approved sidecars passed one manifest-backed staged snapshot"
+    },
+    {
+      "id": "X02",
+      "severity": "resolved",
+      "owners": ["03", "04"],
+      "summary": "exact reserve/decision/release/retire shapes and both terminal replay lifecycles passed stable owner and staged wire acceptance"
+    },
+    {
+      "id": "X03",
+      "severity": "resolved",
+      "owner": "04",
+      "summary": "04 stable owner manifest, full domain/adapter suite, migration probe, and boundary scan passed"
+    },
+    {
+      "id": "X04",
+      "severity": "resolved",
+      "owners": ["01", "03", "04"],
+      "summary": "01/03/04 owner-approved rollback, restore, or forward-fix material passed staged probes"
+    }
+  ]
+}

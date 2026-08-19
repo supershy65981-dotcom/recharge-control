@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "group": "03",
+  "status": "OWNER_READY_FOR_RELEASE_ASSEMBLY",
+  "scope": "cat-fixed-user-agent-and-direct-hk-v1",
+  "generated_at_bjt": "2026-08-11T15:07:11+08:00",
+  "source_lock": {
+    "path": "CAT_TRANSPORT_SOURCE_LOCK.json",
+    "sha256": "C548E500D2E879B8F2D8F0816614C8BA4D823950005E39A67AB214F6BF6F93E5",
+    "artifact_count": 2,
+    "post_test_mismatch_count": 0
+  },
+  "tests": {
+    "targeted_cat_suite": "34/34 PASS",
+    "owner03_full_suite": "115/115 PASS",
+    "real_provider_network_attempts": 0,
+    "synthetic_data_only": true
+  },
+  "semantic_gates": {
+    "user_agent": "all CAT requests carry the fixed non-secret recharge-control-cat/1.0 User-Agent",
+    "proxy": "UrlLibTransport installs an explicit empty ProxyHandler and never consults ambient proxy settings",
+    "methods": "both account GET and direct-order POST tests assert the same fixed User-Agent",
+    "secrecy": "the User-Agent contains no API key, Session, PAN, expiry, CVV or request payload material",
+    "network_shape": "default DNS remains unchanged; no IPv4-only compatibility path was added",
+    "redirects": "the existing no-redirect policy remains unchanged"
+  },
+  "minimality": {
+    "new_service": false,
+    "new_table": false,
+    "new_loop_or_timer": false,
+    "compatibility_layer": false,
+    "overdesign_judgment": "NO"
+  },
+  "boundaries": {
+    "implementation_09_modified": false,
+    "implementation_06_modified": false,
+    "production_operation_performed": false,
+    "real_cat_submission_performed": false,
+    "credentials_accessed_or_stored": false
+  }
+}
